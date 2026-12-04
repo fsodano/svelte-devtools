@@ -1,7 +1,7 @@
 import { chromium, expect } from '@playwright/test';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { mkdtemp, writeFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -36,6 +36,27 @@ const api = async (base, path, init = {}) => {
   return response.json();
 };
 const events = async base => (await api(base, 'server-events?last=1000')).events;
+
+// The Todo fixture loads the native better-sqlite3 driver. The driver is compiled
+// for one Node.js ABI, so the fixture answers 500 on every route when the
+// Node.js version changes. Check the driver before the fixture starts, so the
+// failure names the fix instead of a status code.
+function checkNativeDriver(app) {
+  const cwd = resolve(`tests/apps/${app}`);
+  const probe = spawnSync(process.execPath, ['-e', "const Database = require('better-sqlite3'); new Database(':memory:').close();"], { cwd, encoding: 'utf8' });
+  if (probe.status === 0) return;
+  const output = `${probe.stderr ?? ''}${probe.stdout ?? ''}`.trim();
+  console.error(`The ${app} fixture cannot load the native better-sqlite3 driver under Node.js ${process.version} (NODE_MODULE_VERSION ${process.versions.modules}).`);
+  if (output.includes('NODE_MODULE_VERSION')) {
+    console.error('The driver is compiled for one Node.js version. Rebuild it for the version you run:');
+    console.error('  npm rebuild better-sqlite3 --prefix tests/apps/todo-sqlite');
+    console.error('Node.js 24 is the documented workflow. better-sqlite3 11 does not compile on Node.js 26, so use Node.js 24 for this fixture.');
+  } else {
+    console.error(output);
+  }
+  process.exit(1);
+}
+checkNativeDriver('todo-sqlite');
 try {
   console.log('Starting isolated SSR and SQLite fixtures');
   const kit = await start('svelte-kit', 5183);

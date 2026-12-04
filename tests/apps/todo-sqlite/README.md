@@ -4,7 +4,13 @@ Use this app to test persistent CRUD, SvelteKit requests, and state changes in a
 
 ## Run locally
 
-Use Node.js 22.12 or later (Node.js 24 is the documented workflow). Run these commands from the repository root:
+Use Node.js 22.12 or later (Node.js 24 is the documented workflow). The native `better-sqlite3` driver is compiled for one Node.js version, so use Node.js 24 for this fixture and rebuild the driver after any Node.js version change:
+
+```sh
+npm rebuild better-sqlite3 --prefix tests/apps/todo-sqlite
+```
+
+Run these commands from the repository root:
 
 ```sh
 npm ci
