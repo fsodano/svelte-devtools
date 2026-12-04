@@ -4,9 +4,9 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite dev --port 5174",
+    "dev": "vite dev --port 5176 --strictPort",
     "build": "vite build",
-    "preview": "vite preview --port 5174",
+    "preview": "vite preview --port 5176 --strictPort",
     "prepare": "svelte-kit sync || echo ''",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
   },

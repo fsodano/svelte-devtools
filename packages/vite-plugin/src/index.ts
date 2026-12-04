@@ -1,4 +1,5 @@
 import { resolvePackageAssets } from './package-assets.js';
+import { getStableId } from './stable-id.js';
 import type {Plugin, ResolvedConfig, ViteDevServer} from 'vite';
 import {createFilter} from 'vite';
 import MagicString from 'magic-string';
@@ -41,16 +42,6 @@ let viteServer: ViteDevServer | null = null;
 let batchTimer: ReturnType<typeof setTimeout> | null = null;
 
 const isDebug = process.env.SVELTE_DEVTOOLS_DEBUG === 'true';
-
-function getStableId(id: string, root: string): string {
-    const relPath = path.relative(root, id);
-    let hash = 0;
-    for (let i = 0; i < relPath.length; i++) {
-        hash = ((hash << 5) - hash) + relPath.charCodeAt(i);
-        hash |= 0;
-    }
-    return `svt-${Math.abs(hash).toString(36)}`;
-}
 
 export function svelteDevTools(options: SvelteDevToolsPluginOptions = {}): Plugin {
     const {exclude = [/node_modules/], include = [/\.svelte$/], enableStateInspection = true, allowedOrigins, allowedHosts} = options;

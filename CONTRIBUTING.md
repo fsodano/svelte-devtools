@@ -105,11 +105,12 @@ Additional standalone verification scripts (run by CI and `bash scripts/publish.
 - `node scripts/verify-production.mjs` — verifies built SvelteKit and Todo SQLite production previews contain no DevTools runtime, dock, globals, or API routes.
 - `node scripts/verify-package-consumer.mjs` — packs all five workspaces into tarballs and tests clean consumer installs outside the workspace.
 - `node scripts/verify-editor.mjs` — verifies project-root-confined source lookup and editor launch.
-- `node scripts/verify-pokedex.mjs` — verifies 20 distinct `PokemonCard` instances and ancestry against a running Pokédex server on port `5176`.
+- `node scripts/verify-pokedex.mjs` — verifies 20 distinct `PokemonCard` instances and ancestry. The script starts and stops its own Pokédex server on port `5176`.
+- `node scripts/verify-time-travel.mjs` — verifies the Spring counter record, undo, and redo without a phantom snapshot. The script starts and stops its own SvelteKit server on port `5174` (`SVELTE_E2E_KIT_PORT`).
 
 Build, API, and live UI checks are required for runtime, transform, and panel changes. Compare the application DOM, API response, and panel UI. In unit and regression tests, import the production modules or compile a real fixture; never copy production logic into a test file.
 
-For component identity, snapshot capture, or restore changes, run the mandatory Spring counter time-travel verification in [AGENTS.md](AGENTS.md#mandatory-time-travel-verification-procedure). The standalone script `node scripts/verify-time-travel.mjs` runs this check against a SvelteKit app running on port `5174` (`SVELTE_E2E_KIT_PORT`) in a `svelte-kit` tmux session. It is not part of `npm run test:e2e`.
+For component identity, snapshot capture, or restore changes, run the mandatory Spring counter time-travel verification in [AGENTS.md](AGENTS.md#mandatory-time-travel-verification-procedure). The standalone script `node scripts/verify-time-travel.mjs` runs this check and starts its own SvelteKit server on port `5174` (`SVELTE_E2E_KIT_PORT`). It is not part of `npm run test:e2e`.
 
 For UI changes, follow the [design guidelines](docs/design-guidelines.md). Check narrow and wide viewports, light and dark themes, keyboard navigation, font scales, and resizable split panes. Attach screenshots or a short recording of the live application and panel. Do not use a static mockup as evidence that the implemented UI works.
 

@@ -1,17 +1,27 @@
 # Changelog
 
-## 0.4.0 — 2026-11-15
+## 0.4.0 — 2026-12-03
 
-### Removed
+### Added
 
-- The passive runtime placeholder. `getInitScript()` and `createPassiveRuntime()` shipped in the runtime package, but the Vite plugin never injected them. The plugin loads the runtime module directly and buffers early calls in `window.__SVELTE_DEVTOOLS_QUEUE__`. The unused `getInitScript` export is gone.
+- The browser suite now runs the Pokédex check. `node scripts/verify-pokedex.mjs` starts and stops its own Pokédex server on port `5176`, so the check no longer needs a server that a person started by hand. CI installs the Pokédex fixture and runs the check with the other browser checks.
+- The browser suite now runs the time-travel check. `node scripts/verify-time-travel.mjs` starts and stops its own SvelteKit server on port `5174`, so the check no longer needs a tmux session that a person started by hand.
 
 ### Fixed
 
+- The Pokédex fixture started on port `5174`, the port that the SvelteKit fixture uses. The fixture now starts on port `5176`, the port that the documentation and the verification script name.
+- The unit tests for the Vite plugin transform and the runtime state handler called copies of the production functions. The copies had drifted, so the tests passed while the production code behaved differently. The tests now call the production functions.
+- The version check missed the agent skill that documents the runtime and panel APIs. `node scripts/bump-version.mjs --check` now scans `skills/debug-with-devtools.md` and reports a version reference in that file.
+- The API reference counted three legacy routes outside `/api/`. The plugin mounts four.
+- The component tree rendered a render duration through a conditional whose two branches returned the same text. The branches are gone.
 - The release scripts read `npm pack --json` correctly under npm 12. npm 12 returns an object keyed by package name where npm 11 returned an array, so the package gate, the publish script, and the consumer check failed to read the tarball. The three now normalize the output and run under both versions.
 - CI runs the release scripts under npm 12 as well, so a change to npm that breaks them is caught before a release.
 - The runtime guide described a "Phase 1 — passive buffer" that the plugin did not implement. It now describes the real loading and queueing behavior.
 - The `window.__SVELTE_DEVTOOLS_RUNTIME__` type described the placeholder runtime. It now describes the live runtime, so the type no longer lists members the runtime does not have.
+
+### Removed
+
+- The passive runtime placeholder. `getInitScript()` and `createPassiveRuntime()` shipped in the runtime package, but the Vite plugin never injected them. The plugin loads the runtime module directly and buffers early calls in `window.__SVELTE_DEVTOOLS_QUEUE__`. The unused `getInitScript` export is gone.
 
 ### Changed
 
@@ -28,6 +38,10 @@
 ### Security
 
 - The `happy-dom` advisory for parsing untrusted HTML is resolved by the major update. Four low severity advisories remain in the SvelteKit 2 dependency chain (`cookie`, `deepmerge`, `@sveltejs/kit`, `@sveltejs/vite-plugin-svelte`). They live in SvelteKit itself, so they affect a consumer only while that consumer runs SvelteKit 2. The plugin declares `peerDependencies: "@sveltejs/kit": "^2.55.0"` and the fixtures test that line. SvelteKit 3 moved the `Handle` type to `@sveltejs/kit/hooks`, so supporting it changes the public type surface and the peer range. That belongs in its own change, not in a dependency refresh.
+
+### Release notes
+
+- Versions 0.3.3, 0.3.4 and 0.3.5 were prepared but never published to the registry. Version 0.4.0 is the first release after 0.3.2.
 
 ## 0.3.5 — 2026-11-15
 

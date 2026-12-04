@@ -52,6 +52,7 @@ const SCANNED_FILES = [
   'packages/types/README.md',
   'packages/vite-plugin/README.md',
   'skills/SKILLS.md',
+  'skills/debug-with-devtools.md',
   'skills/implement-devtools.md',
   'skills/verify-devtools.md',
 ];
@@ -63,7 +64,7 @@ const HOST_VERSION = '0.4.8';
  * The ways this repository names its own release. A wider scan would catch
  * Vite, Svelte, and SvelteKit versions, which belong to other packages.
  */
-const RELEASE_REFERENCE = /@fsodano\/[a-z0-9-]+@(\d+\.\d+\.\d+)|\bv(\d+\.\d+\.\d+)\b|\b(?:source |building |targets |describes )?release (?:context \()?(\d+\.\d+\.\d+)|\bDevTools (\d+\.\d+\.\d+)/g;
+const RELEASE_REFERENCE = /@fsodano\/[a-z0-9-]+@(\d+\.\d+\.\d+)|\bv(\d+\.\d+\.\d+)\b|\b(?:source |building |targets |describes )?release (?:context \()?(\d+\.\d+\.\d+)|\bDevTools (\d+\.\d+\.\d+)|\bversion: '(\d+\.\d+\.\d+)'/g;
 
 function readJson(path) {
   return JSON.parse(readFileSync(path, 'utf8'));
@@ -80,7 +81,7 @@ function currentVersion() {
 /** The release versions a text file names. */
 function releaseVersions(text) {
   return [...new Set([...text.matchAll(RELEASE_REFERENCE)]
-    .map((match) => match[1] ?? match[2] ?? match[3] ?? match[4])
+    .map((match) => match[1] ?? match[2] ?? match[3] ?? match[4] ?? match[5])
     .filter((token) => token && token !== HOST_VERSION))];
 }
 

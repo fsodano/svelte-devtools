@@ -1,337 +1,206 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { SvelteDevToolsAPI } from '@fsodano/svelte-devtools-types';
+import { runtime } from '../../packages/runtime/src/index.js';
 
-// Replicate sanitizeForPostMessage from runtime/src/index.ts
-// This is a pure function we can test directly
-function sanitizeForPostMessage(value: unknown): unknown {
-  if (typeof value === 'function') {
-    return '[Function]';
-  }
-  if (value instanceof Element || value instanceof Node) {
-    return '[DOM Node]';
-  }
-  if (value === null || typeof value !== 'object') {
-    return value;
-  }
-  if (Array.isArray(value)) {
-    return value.map(sanitizeForPostMessage);
-  }
-  if (value instanceof Map) {
-    const obj: Record<string, unknown> = {};
-    value.forEach((v, k) => {
-      obj[String(k)] = sanitizeForPostMessage(v);
-    });
-    return obj;
-  }
-  if (value instanceof Set) {
-    return Array.from(value).map(sanitizeForPostMessage);
-  }
+const api = (window as unknown as { __SVELTE_DEVTOOLS__: SvelteDevToolsAPI }).__SVELTE_DEVTOOLS__;
 
-  const obj: Record<string, unknown> = {};
-  const seen = new Set<string>();
-  let proto: unknown = value;
-
-  while (proto && proto !== Object.prototype) {
-    const descriptors = Object.getOwnPropertyDescriptors(proto);
-    for (const [key, desc] of Object.entries(descriptors)) {
-      if (seen.has(key)) continue;
-      seen.add(key);
-      if (typeof desc.get === 'function') {
-        try {
-          obj[key] = sanitizeForPostMessage(desc.get.call(value));
-        } catch {
-          obj[key] = '[Error]';
-        }
-      } else if (typeof desc.value !== 'function') {
-        obj[key] = sanitizeForPostMessage(desc.value);
-      }
-    }
-    proto = Object.getPrototypeOf(proto);
-  }
-
-  return Object.keys(obj).length > 0 ? obj : String(value);
+interface RecordedEvent {
+  type: string;
+  timestamp: number;
+  data: {
+    componentId?: string;
+    componentName?: string;
+    key?: string;
+    value?: unknown;
+    data?: unknown;
+  };
 }
 
-describe('runtime sanitizeForPostMessage', () => {
-  describe('primitives', () => {
-    it('passes through strings', () => {
-      expect(sanitizeForPostMessage('hello')).toBe('hello');
-    });
+function eventsOfType(type: string): RecordedEvent[] {
+  return api.getTimeline().filter(event => event.type === type) as unknown as RecordedEvent[];
+}
 
-    it('passes through numbers', () => {
-      expect(sanitizeForPostMessage(42)).toBe(42);
-      expect(sanitizeForPostMessage(0)).toBe(0);
-      expect(sanitizeForPostMessage(-1)).toBe(-1);
-    });
+function lastOfType(type: string): RecordedEvent {
+  const matches = eventsOfType(type);
+  expect(matches.length).toBeGreaterThan(0);
+  return matches[matches.length - 1]!;
+}
 
-    it('passes through booleans', () => {
-      expect(sanitizeForPostMessage(true)).toBe(true);
-      expect(sanitizeForPostMessage(false)).toBe(false);
-    });
+afterEach(() => {
+  // Every test owns the components it registers. Unregistering also removes the
+  // state setters; the clear guards against placeholders created by handleState.
+  for (const component of runtime.getAllComponents()) runtime.unregisterComponent(component.id);
+  runtime.getState().components.clear();
+  runtime._registerStateStore.clear();
+  // Leaving the page for good drops the recorded timeline
+  // (packages/runtime/src/index.ts:692), so each test starts with no events.
+  window.dispatchEvent(new Event('pagehide'));
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
-    it('passes through null and undefined', () => {
-      expect(sanitizeForPostMessage(null)).toBeNull();
-      expect(sanitizeForPostMessage(undefined)).toBeUndefined();
-    });
+describe('runtime.emit records the display value', () => {
+  it('maps state events to the state:change timeline type', () => {
+    runtime.emit({ type: 'state', timestamp: 1, value: 42 });
+    const event = lastOfType('state:change');
+    expect(event.timestamp).toBe(1);
+    expect(event.data.value).toBe(42);
   });
 
-  describe('functions', () => {
-    it('converts plain functions to [Function]', () => {
-      expect(sanitizeForPostMessage(() => {})).toBe('[Function]');
-    });
+  it('records primitives that JSON cannot represent', () => {
+    runtime.emit({ type: 'state', timestamp: 1, value: 12n });
+    expect(lastOfType('state:change').data.value).toBe('12n');
 
-    it('converts named functions to [Function]', () => {
-      function myFunc() { return 1; }
-      expect(sanitizeForPostMessage(myFunc)).toBe('[Function]');
-    });
+    runtime.emit({ type: 'state', timestamp: 1, value: Symbol('marker') });
+    expect(lastOfType('state:change').data.value).toBe('[Symbol]');
 
-    it('converts arrow functions to [Function]', () => {
-      expect(sanitizeForPostMessage(() => 42)).toBe('[Function]');
-    });
+    runtime.emit({ type: 'state', timestamp: 1, value: Infinity });
+    expect(lastOfType('state:change').data.value).toBe('Infinity');
+
+    runtime.emit({ type: 'state', timestamp: 1, value: -0 });
+    expect(lastOfType('state:change').data.value).toBe('-0');
   });
 
-  describe('DOM nodes', () => {
-    let div: HTMLDivElement;
+  it('keeps undefined as undefined and converts functions and DOM nodes', () => {
+    runtime.emit({ type: 'state', timestamp: 1, value: undefined });
+    const undefinedEvent = lastOfType('state:change');
+    expect(undefinedEvent.data).toHaveProperty('value');
+    expect(undefinedEvent.data.value).toBeUndefined();
 
-    beforeEach(() => {
-      div = document.createElement('div');
-    });
+    runtime.emit({ type: 'state', timestamp: 1, value: () => 1 });
+    expect(lastOfType('state:change').data.value).toBe('[Function]');
 
-    it('converts Element to [DOM Node]', () => {
-      expect(sanitizeForPostMessage(div)).toBe('[DOM Node]');
-    });
-
-    it('converts Text nodes to [DOM Node]', () => {
-      const text = document.createTextNode('hello');
-      expect(sanitizeForPostMessage(text)).toBe('[DOM Node]');
-    });
+    runtime.emit({ type: 'state', timestamp: 1, value: document.createElement('div') });
+    expect(lastOfType('state:change').data.value).toBe('[DOM Node]');
   });
 
-  describe('arrays', () => {
-    it('sanitizes each element', () => {
-      const result = sanitizeForPostMessage([1, 'two', () => {}]);
-      expect(result).toEqual([1, 'two', '[Function]']);
-    });
-
-    it('handles nested arrays', () => {
-      const result = sanitizeForPostMessage([1, [2, [3, () => {}]]]);
-      expect(result).toEqual([1, [2, [3, '[Function]']]]);
-    });
-
-    it('handles empty arrays', () => {
-      expect(sanitizeForPostMessage([])).toEqual([]);
-    });
+  it('records arrays with their length and marks holes', () => {
+    const sparse: unknown[] = [1];
+    sparse[2] = 3;
+    runtime.emit({ type: 'state', timestamp: 1, value: sparse });
+    expect(lastOfType('state:change').data.value).toEqual([1, '[undefined]', 3]);
   });
 
-  describe('Map', () => {
-    it('converts Map to plain object', () => {
-      const m = new Map([['a', 1], ['b', 2]]);
-      expect(sanitizeForPostMessage(m)).toEqual({ a: 1, b: 2 });
-    });
+  it('records Map and Set structure', () => {
+    runtime.emit({ type: 'state', timestamp: 1, value: new Map<string, unknown>([['a', 1], ['fn', () => 1]]) });
+    expect(lastOfType('state:change').data.value).toEqual({ type: 'Map', entries: [['a', 1], ['fn', '[Function]']] });
 
-    it('sanitizes Map values', () => {
-      const m = new Map([['fn', () => {}], ['num', 42]]);
-      expect(sanitizeForPostMessage(m)).toEqual({ fn: '[Function]', num: 42 });
-    });
+    // Map keys are inspected, not stringified, so a numeric key stays numeric.
+    runtime.emit({ type: 'state', timestamp: 1, value: new Map<unknown, unknown>([[1, 'one']]) });
+    expect(lastOfType('state:change').data.value).toEqual({ type: 'Map', entries: [[1, 'one']] });
 
-    it('converts numeric Map keys to strings', () => {
-      const m = new Map([[1, 'one']]);
-      expect(sanitizeForPostMessage(m)).toEqual({ '1': 'one' });
-    });
+    runtime.emit({ type: 'state', timestamp: 1, value: new Set<unknown>([1, () => 1]) });
+    expect(lastOfType('state:change').data.value).toEqual({ type: 'Set', values: [1, '[Function]'] });
   });
 
-  describe('Set', () => {
-    it('converts Set to array', () => {
-      const s = new Set([1, 2, 3]);
-      expect(sanitizeForPostMessage(s)).toEqual([1, 2, 3]);
-    });
+  it('keeps function-valued properties and returns an empty object for a bare instance', () => {
+    runtime.emit({ type: 'state', timestamp: 1, value: { name: 'test', method: () => 1 } });
+    expect(lastOfType('state:change').data.value).toEqual({ name: 'test', method: '[Function]' });
 
-    it('sanitizes Set elements', () => {
-      const s = new Set([1, () => {}]);
-      expect(sanitizeForPostMessage(s)).toEqual([1, '[Function]']);
-    });
+    class Empty {}
+    runtime.emit({ type: 'state', timestamp: 1, value: new Empty() });
+    expect(lastOfType('state:change').data.value).toEqual({});
   });
 
-  describe('objects', () => {
-    it('passes through plain objects', () => {
-      expect(sanitizeForPostMessage({ a: 1, b: 'hello' })).toEqual({ a: 1, b: 'hello' });
-    });
+  it('marks a getter property instead of invoking it, and marks circular references', () => {
+    const getter = vi.fn(() => 42);
+    const value: Record<string, unknown> = { plain: 'kept' };
+    Object.defineProperty(value, 'computed', { get: getter, enumerable: true });
+    runtime.emit({ type: 'state', timestamp: 1, value });
+    expect(lastOfType('state:change').data.value).toEqual({ plain: 'kept', computed: '[Getter]' });
+    expect(getter).not.toHaveBeenCalled();
 
-    it('sanitizes object values', () => {
-      const result = sanitizeForPostMessage({ name: 'test', fn: () => {}, count: 5 });
-      // Function-valued own properties are skipped (not enumerable via getOwnPropertyDescriptors value check)
-      expect(result).toEqual({ name: 'test', count: 5 });
-    });
-
-    it('handles nested objects', () => {
-      const result = sanitizeForPostMessage({
-        outer: {
-          inner: { a: 1, b: () => {} },
-        },
-      });
-      // Function-valued own properties are skipped
-      expect(result).toEqual({
-        outer: {
-          inner: { a: 1 },
-        },
-      });
-    });
-
-    it('handles getters on objects', () => {
-      const obj = {
-        _value: 42,
-        get value() { return this._value; },
-      };
-      const result = sanitizeForPostMessage(obj) as Record<string, unknown>;
-      expect(result.value).toBe(42);
-    });
-
-    it('handles getters that throw errors', () => {
-      const obj = {
-        get bad() { throw new Error('nope'); },
-      };
-      const result = sanitizeForPostMessage(obj) as Record<string, unknown>;
-      expect(result.bad).toBe('[Error]');
-    });
-
-    it('skips function-valued own properties', () => {
-      const obj = { name: 'test', method: () => {} };
-      const result = sanitizeForPostMessage(obj) as Record<string, unknown>;
-      expect(result).not.toHaveProperty('method');
-      expect(result.name).toBe('test');
-    });
-
-    it('handles objects with prototype chain', () => {
-      class Parent {
-        parentProp = 'from parent';
-      }
-      class Child extends Parent {
-        childProp = 'from child';
-      }
-      const child = new Child();
-      const result = sanitizeForPostMessage(child) as Record<string, unknown>;
-      expect(result.parentProp).toBe('from parent');
-      expect(result.childProp).toBe('from child');
-    });
-
-    it('returns string representation for objects with no own properties', () => {
-      class Empty {}
-      const obj = new Empty();
-      // The class instance has prototype but no meaningful own properties
-      expect(typeof sanitizeForPostMessage(obj)).toBe('string');
-    });
+    const circular: Record<string, unknown> = {};
+    circular.self = circular;
+    runtime.emit({ type: 'state', timestamp: 1, value: circular });
+    expect(lastOfType('state:change').data.value).toEqual({ self: '[Circular]' });
   });
 
-  describe('circular references', () => {
-    it('detects and handles self-referencing objects gracefully', () => {
-      const obj: Record<string, unknown> = { name: 'circular' };
-      obj.self = obj;
-      // Should not throw — known: sanitizeForPostMessage uses WeakSet
-      // tracking in the production runtime to prevent infinite recursion
-      expect(() => sanitizeForPostMessage(obj)).toBeDefined();
-    });
+  it('sanitizes the data field as well as the value field', () => {
+    runtime.emit({ type: 'trace:trigger', timestamp: 2, data: new Map<string, unknown>([['fn', () => 1]]) });
+    const event = lastOfType('trace:trigger');
+    expect(event.data.data).toEqual({ type: 'Map', entries: [['fn', '[Function]']] });
   });
 });
 
-describe('runtime component registration', () => {
-  // Simulate the runtime's internal state management
-  function createMockRuntime() {
-    const components = new Map<string, {
-      id: string;
-      name: string;
-      filename?: string;
-      el: null;
-      state: Map<string, unknown>;
-      parentId?: string;
-      children: string[];
-      effects: string[];
-      mountTime: number;
-      isPlaceholder?: boolean;
-    }>();
+describe('runtime.handleState', () => {
+  it('creates a placeholder component and stores the raw value', () => {
+    const raw = { fn: () => 1 };
+    runtime.handleState('state:placeholder', 'value', 'init', raw);
 
-    const events: unknown[] = [];
+    const component = runtime.getState().components.get('state:placeholder');
+    expect(component).toBeDefined();
+    expect(component!.name).toBe('Unknown');
+    expect(component!.isPlaceholder).toBe(true);
+    // The component keeps the live value; only the event is sanitized.
+    expect(component!.state.get('value')).toBe(raw);
 
-    return {
-      components,
-      events,
-      registerComponent(id: string, name: string, filename?: string) {
-        if (components.has(id)) return;
-        components.set(id, {
-          id, name, filename, el: null,
-          state: new Map(),
-          parentId: undefined,
-          children: [],
-          effects: [],
-          mountTime: performance.now(),
-        });
-      },
-      handleState(componentId: string, key: string, type: string, value: unknown) {
-        let component = components.get(componentId);
-        if (!component) {
-          component = {
-            id: componentId, name: 'Unknown', filename: undefined,
-            el: null, state: new Map(),
-            parentId: undefined, children: [], effects: [],
-            mountTime: performance.now(), isPlaceholder: true,
-          };
-          components.set(componentId, component);
-        }
-        component.state.set(key, value);
-        events.push({ type: 'state', componentId, key, value });
-      },
-      getAllComponents() {
-        return Array.from(components.values());
-      },
-    };
-  }
-
-  it('registers a new component', () => {
-    const runtime = createMockRuntime();
-    runtime.registerComponent('svt-abc', 'Counter', '/src/Counter.svelte');
-    expect(runtime.components.has('svt-abc')).toBe(true);
+    const event = lastOfType('state:change');
+    expect(event.data.componentId).toBe('state:placeholder');
+    expect(event.data.value).toEqual({ fn: '[Function]' });
   });
 
-  it('does not re-register an existing component', () => {
-    const runtime = createMockRuntime();
-    runtime.registerComponent('svt-abc', 'Counter');
-    runtime.registerComponent('svt-abc', 'ChangedName');
-    expect(runtime.components.get('svt-abc')!.name).toBe('Counter');
+  it('stores state for a registered component and reports its name', () => {
+    runtime.registerComponent('state:counter', 'Counter', '/src/Counter.svelte');
+    const raw = new Map<string, unknown>([['a', 1]]);
+    runtime.handleState('state:counter', 'data', 'update', raw);
+
+    const component = runtime.getState().components.get('state:counter')!;
+    expect(component.state.get('data')).toBe(raw);
+
+    const event = lastOfType('state:change');
+    expect(event.data.componentId).toBe('state:counter');
+    expect(event.data.componentName).toBe('Counter');
+    expect(event.data.key).toBe('data');
+    expect(event.data.value).toEqual({ type: 'Map', entries: [['a', 1]] });
   });
 
-  it('handles state change for an existing component', () => {
-    const runtime = createMockRuntime();
-    runtime.registerComponent('svt-abc', 'Counter');
-    runtime.handleState('svt-abc', 'count', 'update', 5);
-    expect(runtime.components.get('svt-abc')!.state.get('count')).toBe(5);
+  it('tracks multiple keys independently', () => {
+    runtime.registerComponent('state:form', 'Form', '/src/Form.svelte');
+    runtime.handleState('state:form', 'username', 'update', 'alice');
+    runtime.handleState('state:form', 'count', 'update', 3);
+
+    const component = runtime.getState().components.get('state:form')!;
+    expect(component.state.size).toBe(2);
+    expect(component.state.get('username')).toBe('alice');
+    expect(component.state.get('count')).toBe(3);
+  });
+});
+
+describe('runtime.registerComponent', () => {
+  it('registers synchronously and ignores a duplicate ID', () => {
+    runtime.registerComponent('reg:one', 'Counter', '/src/Counter.svelte');
+    expect(runtime.getState().components.has('reg:one')).toBe(true);
+
+    runtime.registerComponent('reg:one', 'Renamed', '/src/Other.svelte');
+    expect(runtime.getState().components.get('reg:one')!.name).toBe('Counter');
   });
 
-  it('creates placeholder component on state change for unknown component', () => {
-    const runtime = createMockRuntime();
-    runtime.handleState('svt-unknown', 'value', 'init', 'hello');
-    const comp = runtime.components.get('svt-unknown');
-    expect(comp).toBeDefined();
-    expect(comp!.name).toBe('Unknown');
-    expect(comp!.isPlaceholder).toBe(true);
-    expect(comp!.state.get('value')).toBe('hello');
+  it('lists every registered component', () => {
+    runtime.registerComponent('reg:a', 'A', 'A.svelte');
+    runtime.registerComponent('reg:b', 'B', 'B.svelte');
+    runtime.registerComponent('reg:c', 'C', 'C.svelte');
+    expect(runtime.getAllComponents().map(component => component.id).sort()).toEqual(['reg:a', 'reg:b', 'reg:c']);
   });
 
-  it('getAllComponents returns all registered components', () => {
-    const runtime = createMockRuntime();
-    runtime.registerComponent('svt-a', 'A');
-    runtime.registerComponent('svt-b', 'B');
-    runtime.registerComponent('svt-c', 'C');
-    expect(runtime.getAllComponents()).toHaveLength(3);
+  it('resolves the parent from the window registry on the deferred pass', async () => {
+    vi.stubGlobal('__SVELTE_DEVTOOLS_REGISTRY__', new Map([
+      ['reg:parent', { id: 'reg:parent', name: 'Layout', filename: 'Layout.svelte' }],
+      ['reg:child', { id: 'reg:child', name: 'Page', filename: 'Page.svelte', parentId: 'reg:parent' }],
+    ]));
+    runtime.registerComponent('reg:parent', 'Layout', 'Layout.svelte');
+    runtime.registerComponent('reg:child', 'Page', 'Page.svelte');
+
+    await vi.waitFor(() => expect(runtime.getState().components.get('reg:child')!.parentId).toBe('reg:parent'));
   });
 
-  it('tracks multiple state keys per component', () => {
-    const runtime = createMockRuntime();
-    runtime.registerComponent('svt-abc', 'Form');
-    runtime.handleState('svt-abc', 'username', 'update', 'alice');
-    runtime.handleState('svt-abc', 'password', 'update', 'secret');
-    runtime.handleState('svt-abc', 'count', 'update', 3);
+  it('removes the component and its state setters on unregister', () => {
+    runtime.registerComponent('reg:gone', 'Gone', 'Gone.svelte');
+    runtime._registerState('reg:gone', 'count', () => {});
+    expect(runtime._registerStateStore.has('reg:gone')).toBe(true);
 
-    const comp = runtime.components.get('svt-abc')!;
-    expect(comp.state.size).toBe(3);
-    expect(comp.state.get('username')).toBe('alice');
-    expect(comp.state.get('count')).toBe(3);
+    runtime.unregisterComponent('reg:gone');
+    expect(runtime.getState().components.has('reg:gone')).toBe(false);
+    expect(runtime._registerStateStore.has('reg:gone')).toBe(false);
   });
 });
