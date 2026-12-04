@@ -64,7 +64,7 @@ All paths below are relative to `/__svelte-devtools/api` (for example, `/compone
 
 ### Legacy endpoints
 
-For backward compatibility with internal panel helpers, the plugin also mounts three token-authenticated routes outside `/api/`:
+For backward compatibility with internal panel helpers, the plugin also mounts four token-authenticated routes outside `/api/`:
 
 - `GET /__svelte-devtools/server-events` (`?last=N`, `?sinceId=X`): returns a bare JSON array `ServerTraceEvent[]` (Note: `/api/server-events` returns `{ ok: true, events: [...] }`).
 - `DELETE /__svelte-devtools/server-events`: clears the server event buffer and returns `{ ok: true }`.

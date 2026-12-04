@@ -49,6 +49,8 @@ Runtime component data is cached from the panel. Create tasks first; an empty da
 
 `npm run build --prefix tests/apps/todo-sqlite` builds this fixture. It has no package-level `check` script. Installing this fixture (`npm ci --prefix tests/apps/todo-sqlite`) also supplies the native `better-sqlite3` driver required by the root unit test `tests/vite-plugin/sqlite.test.ts`. Use root `npm run check` for the extension and the [developer guide](../../../docs/INDEX.md) for the shared test workflow.
 
+The native driver is compiled for the Node.js version that installed it. When the Node.js version changes, run `npm rebuild better-sqlite3 --prefix tests/apps/todo-sqlite`. Without the rebuild the fixture answers with HTTP 500, and the server log names the two `NODE_MODULE_VERSION` values.
+
 After changing extension source, run root `npm run build` and restart the fixture. The panel serves prebuilt `packages/client/dist` assets. Production builds use `noopHandle()` and do not expose DevTools (`node scripts/verify-production.mjs` verifies production previews on ports 5185/5186).
 
 ## Isolated SSR and SQL verification

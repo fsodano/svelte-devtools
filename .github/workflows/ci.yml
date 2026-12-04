@@ -68,6 +68,7 @@ jobs:
             tests/apps/svelte/package-lock.json
             tests/apps/svelte-kit/package-lock.json
             tests/apps/todo-sqlite/package-lock.json
+            tests/apps/pokedex/package-lock.json
       - run: npm ci
       # The dock serves packages/client/dist, so build before starting fixtures.
       - run: npm run build
@@ -76,14 +77,19 @@ jobs:
           npm ci --prefix tests/apps/svelte
           npm ci --prefix tests/apps/svelte-kit
           npm ci --prefix tests/apps/todo-sqlite
+          npm ci --prefix tests/apps/pokedex
       - run: npx playwright install --with-deps chromium
       # Global setup starts plain Svelte on 5173 with a local test API token.
       # playwright.config.ts starts SvelteKit on 5174. Both use strict ports.
       - run: npm run test:e2e
+      - name: Verify the SvelteKit Spring counter time travel
+        run: node scripts/verify-time-travel.mjs
       - name: Verify large-tree lifecycle and API sync
         run: node scripts/verify-stress.mjs
       - name: Verify real SSR and SQLite observability
         run: node scripts/verify-ssr-sql.mjs
+      - name: Verify the Pokédex fixture instances and panel
+        run: node scripts/verify-pokedex.mjs
       - name: Verify production previews stay uninstrumented
         run: |
           npm run build --prefix tests/apps/svelte-kit

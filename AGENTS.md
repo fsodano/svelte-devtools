@@ -311,7 +311,7 @@ See `tests/e2e/` (`devtools.spec.ts`, `navigation.spec.ts`, `panel-helpers.mjs`)
 
 ## Mandatory: Time Travel Verification Procedure
 
-> **Note:** On the supported `@vitejs/devtools` 0.4.8 host, `scripts/verify-time-travel.mjs` runs this exact assertion sequence using `openDevToolsPanel` (six-digit `devframe auth code`). The procedure block below is preserved verbatim as the mandatory specification.
+> **Note:** On the supported `@vitejs/devtools` 0.4.8 host, `scripts/verify-time-travel.mjs` runs this exact assertion sequence using `openDevToolsPanel` (six-digit `devframe auth code`). The script starts and stops its own SvelteKit server on port `5174`. The procedure block below is preserved verbatim as the mandatory specification.
 
 Before declaring any time-travel fix complete, you MUST execute THIS exact test:
 
@@ -422,7 +422,7 @@ The repository documentation under `docs/` covers both architecture and contribu
 - `docs/COMPARISON.md` — Feature comparison with file-level evidence
 - `docs/inspiration.md` — Design inspirations and background
 - `docs/adr/README.md` — Canonical Architecture Decision Records index (`ADR-0001` through `ADR-0020`)
-- `docs/validation/` — Point-in-time verification records (`devtools-completion-audit.md`, `ssr-sql-observability-validation.md`, `package-consumer-validation.md`, `fresh-npm-install.md`, `svelte-autofixer-review.md`)
+- `docs/validation/` — Point-in-time verification records (`devtools-completion-audit.md`, `ssr-sql-observability-validation.md`, `release-0.4.0-validation.md`, `package-consumer-validation.md`, `fresh-npm-install.md`, `svelte-autofixer-review.md`)
 
 ## Writing Style: ASD-STE100 Principles
 

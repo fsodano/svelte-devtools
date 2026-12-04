@@ -73,6 +73,7 @@ Playwright e2e tests read `SVELTE_E2E_PORT` (default `5173`) and `SVELTE_E2E_KIT
 | [adr/README.md](./adr/README.md) | Canonical index of Architecture Decision Records (ADR-0001 through ADR-0020) |
 | [validation/devtools-completion-audit.md](./validation/devtools-completion-audit.md) | Verification audit and known scope boundaries |
 | [validation/ssr-sql-observability-validation.md](./validation/ssr-sql-observability-validation.md) | Release validation report for SvelteKit SSR and SQLite observability |
+| [validation/release-0.4.0-validation.md](./validation/release-0.4.0-validation.md) | Release validation record for version 0.4.0 and the state of the unmerged branches |
 
 ## Architecture decision records
 
@@ -135,8 +136,8 @@ Build all workspace packages (`npm run build`) and install the relevant fixture 
 | `node scripts/verify-editor.mjs` | Real `launch-editor` invocation with line/column arguments and project-root boundary checks. | Starts `svelte` on `5177` with a temporary recorder script in `LAUNCH_EDITOR`. |
 | `node scripts/verify-production.mjs` | `noopHandle()` preservation of `globalThis.fetch` and absence of DevTools scripts, globals, dock, and routes in `vite preview`. | Starts built `svelte-kit` (`5185`) and `todo-sqlite` (`5186`) previews. |
 | `node scripts/verify-package-consumer.mjs` | Packing all five workspaces into tarballs, installing them in an external temporary project, running `svelte-devtools init`, type-checking exports, querying MCP, and running production builds. | Uses port `5190` in a temporary directory outside the workspace. |
-| `node scripts/verify-pokedex.mjs` | 20 distinct `PokemonCard` instances, `card -> page -> layout` ancestry, element inspection, and narrow Network layout. | Expects `pokedex` running on `5176` with `SVELTE_DEVTOOLS_TOKEN=svelte-devtools-local-audit-token` and log at `/tmp/svelte-audit-pokedex-server.log`. |
-| `node scripts/verify-time-travel.mjs` | Spring counter snapshot recording (`2 / 2`), undo (`1 / 2`), and redo (`2 / 2`) without phantom snapshots. | Expects the SvelteKit app running as a dev server in tmux session `svelte-kit`, for example `tmux new-session -d -s svelte-kit -c tests/apps/svelte-kit "npx vite --port 5174 --strictPort --clearScreen false"`, with the panel built first (`npm run build:client`). |
+| `node scripts/verify-pokedex.mjs` | 20 distinct `PokemonCard` instances, `card -> page -> layout` ancestry, element inspection, and narrow Network layout. | Starts `pokedex` on `5176`. |
+| `node scripts/verify-time-travel.mjs` | Spring counter snapshot recording (`2 / 2`), undo (`1 / 2`), and redo (`2 / 2`) without phantom snapshots. | Starts `svelte-kit` on `5174`. |
 | `node scripts/verify-fresh-install.mjs` | Counter interaction, live state sync, routes, and server events against an externally created SvelteKit project. | Takes `<base-url> <server-log-path> <expected-version> [output-dir]` with `SVELTE_DEVTOOLS_TOKEN` set. |
 
 Media recording scripts (`scripts/record-readme-demo.mjs` and `scripts/record-sql-demo.mjs`) regenerate the walkthrough videos and screenshots in `docs/media/`.

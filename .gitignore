@@ -31,3 +31,8 @@ playwright-report/
 # Local planning notes and npm authentication configuration
 docs/plans/
 .npmrc
+
+# BEGIN oh-my-opencode-slim worktrees
+.slim/worktrees/
+.slim/worktrees.json
+# END oh-my-opencode-slim worktrees
