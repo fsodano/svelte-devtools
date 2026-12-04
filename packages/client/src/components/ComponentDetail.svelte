@@ -9,6 +9,8 @@
   const component = $derived(
     devtoolsStore.components.find((c) => c.id === componentId),
   );
+  const propsCount = $derived(component ? Object.keys(component.props || {}).length : 0);
+  const stateCount = $derived(component ? Object.keys(component.state || {}).length : 0);
   let activeTab = $state<"props" | "state" | "dom" | "source">("props");
 
   let edit = $state<{ id: string; key: string; text: string } | null>(null);
@@ -95,16 +97,26 @@
       <button
         class="tab"
         class:active={activeTab === "props"}
+        aria-label="Props"
+        title={`${propsCount} ${propsCount === 1 ? "prop" : "props"}`}
         onclick={() => (activeTab = "props")}
       >
         Props
+        {#if propsCount > 0}
+          <span class="count" aria-hidden="true">{propsCount}</span>
+        {/if}
       </button>
       <button
         class="tab"
         class:active={activeTab === "state"}
+        aria-label="State"
+        title={`${stateCount} tracked ${stateCount === 1 ? "value" : "values"}`}
         onclick={() => (activeTab = "state")}
       >
         State
+        {#if stateCount > 0}
+          <span class="count" aria-hidden="true">{stateCount}</span>
+        {/if}
       </button>
       <button
         class="tab"
@@ -250,6 +262,8 @@
   }
 
   .tab {
+    display: inline-flex;
+    align-items: center;
     padding: var(--space-2) var(--space-4);
     border: none;
     background: transparent;
@@ -257,6 +271,23 @@
     cursor: pointer;
     font-size: 12px;
     transition: all var(--transition-fast);
+  }
+
+  .count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--space-4);
+    height: var(--space-4);
+    margin-left: var(--space-1);
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-sm);
+    background: var(--bg-inset);
+    color: var(--text-secondary);
+    font-family: var(--font-ui);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
   }
 
   .tab:hover {

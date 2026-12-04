@@ -148,6 +148,12 @@ test('edits repeated component state with validation, sibling isolation, and und
   const instances = frame.getByRole('button', { name: 'Select StateEditInstance component', exact: true });
   await expect(instances).toHaveCount(2);
   await instances.first().click();
+  const stateTab = frame.getByRole('button', { name: 'State', exact: true });
+  await expect(stateTab.locator('.count')).toHaveText('6');
+  await expect(stateTab).toHaveAttribute('title', '6 tracked values');
+  const propsTab = frame.getByRole('button', { name: 'Props', exact: true });
+  await expect(propsTab.locator('.count')).toHaveText('1');
+  await expect(propsTab).toHaveAttribute('title', '1 prop');
   await frame.getByRole('button', { name: 'State', exact: true }).click();
   const readOnly = frame.locator('.state-row').filter({ has: frame.locator('.prop-key', { hasText: /^doubled$/ }) });
   await expect(readOnly).toContainText('Read-only');
