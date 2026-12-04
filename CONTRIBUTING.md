@@ -30,6 +30,14 @@ npx playwright install chromium
 
 On Linux, use `npx playwright install --with-deps chromium` if browser system dependencies are missing. `npm ci --prefix tests/apps/todo-sqlite` is required before running `npx vitest run` because `tests/vite-plugin/sqlite.test.ts` exercises the native SQLite driver from that fixture.
 
+The native `better-sqlite3` driver is compiled for one Node.js version. After you change the Node.js version, rebuild the driver, or the Todo SQLite fixture answers `500` on every route:
+
+```sh
+npm rebuild better-sqlite3 --prefix tests/apps/todo-sqlite
+```
+
+`node scripts/verify-ssr-sql.mjs` checks the driver before it starts the fixture and prints this command when the versions do not match. Node.js 24 is the documented workflow, and `better-sqlite3` 11 does not compile on Node.js 26.
+
 `npm run build` compiles the five packages in dependency order (`build:types` -> `build:runtime` -> `build:vite-plugin` -> `build:client` -> `build:mcp`). The DevTools panel is served from `packages/client/dist/`; if you edit `packages/client/src/`, rebuild the client (`npm run build:client`) and restart the fixture server before checking the browser.
 
 ### Regenerate a lockfile with npm 12

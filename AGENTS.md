@@ -19,6 +19,8 @@
 | Documentation | [README.md](README.md) (overview) and `docs/` ([developer map](docs/INDEX.md), architecture, API, MCP, Vite 8) |
 | Design decisions and verification | [ADRs](docs/adr/README.md) and [validation records](docs/validation/devtools-completion-audit.md) |
 
+**The Todo SQLite fixture needs a native driver that matches your Node.js version.** The fixture loads `better-sqlite3`, which is compiled for one Node.js ABI. After you change the Node.js version, rebuild the driver with `npm rebuild better-sqlite3 --prefix tests/apps/todo-sqlite`, or the fixture answers `500` on every route. Node.js 24 is the documented workflow, and `better-sqlite3` 11 does not compile on Node.js 26.
+
 ## ⚠️ Critical: DevTools Client Served from dist/
 
 The DevTools panel at `/__svelte-devtools/` is served from **`packages/client/dist/`**, NOT compiled on-the-fly by the dev server.

@@ -25,6 +25,7 @@
 - The server guide described one response preview limit for every server span. The SvelteKit span and the fetch span use different limits, and the guide now states each one.
 - The status endpoint did not advertise the command polling endpoints. `GET /__svelte-devtools/api/` now lists `/api/commands` and `/api/commands/result`.
 - The contributor guide did not name the time-travel, editor, and Pokédex checks that the browser job runs, and the MCP quick reference did not name the `commands/result` endpoint.
+- The SSR and SQLite check reported a bare `500` when the Todo SQLite fixture could not load the native `better-sqlite3` driver. The check now tests the driver first and names the rebuild command. The agent guide, the contributor guide and the fixture guide state that the driver is compiled for one Node.js version and must be rebuilt after a Node.js version change.
 
 ### Removed
 

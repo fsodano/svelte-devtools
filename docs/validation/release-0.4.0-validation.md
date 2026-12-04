@@ -27,6 +27,8 @@ The gate prints `Release validation passed. No packages published.` and exits wi
 
 The Todo SQLite fixture loads the native `better-sqlite3` driver. The driver is compiled for the Node.js version that installed it, so the checks that use the fixture need the same Node.js version as the install. A mismatch makes the fixture answer with HTTP 500, and the server log names the two `NODE_MODULE_VERSION` values. The rebuild is `npm rebuild better-sqlite3 --prefix tests/apps/todo-sqlite`. This run used Node.js 24, the version that the documentation and the continuous integration workflow use.
 
+The driver is compiled for one Node.js ABI, so a machine whose default Node.js differs from the version that installed the fixture cannot run the SQLite checks. `better-sqlite3` 11 does not compile on Node.js 26, so Node.js 24 is the version that runs the fixture. `node scripts/verify-ssr-sql.mjs` now checks the driver before it starts the fixture and names the rebuild command instead of reporting a 500 status.
+
 ## Documentation audit
 
 An independent read-only audit compared every documented command, port, endpoint, MCP tool, decision record, package name and panel claim against the source. It found seven places where a document described behavior that the code does not have. It found no error in any port number, HTTP endpoint, MCP tool name, decision record index entry or current package version.
