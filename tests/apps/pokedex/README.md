@@ -14,7 +14,7 @@ export SVELTE_DEVTOOLS_TOKEN=local-devtools-token
 npm run dev --prefix tests/apps/pokedex -- --port 5176 --strictPort
 ```
 
-Open [localhost:5176](http://localhost:5176/). The explicit `--port 5176 --strictPort` flags override the package script's `5174` default (`vite dev --port 5174`) so this app can run beside the SvelteKit fixture. Do not start a second server if port 5176 is already in use.
+Open [localhost:5176](http://localhost:5176/). The package script starts the app on port `5176` with `--strictPort`, so this app runs beside the SvelteKit fixture on `5174`. The explicit `--port 5176 --strictPort` flags in the command above repeat the script default and are only needed when the port must change. Do not start a second server if port 5176 is already in use.
 
 The app depends on the public PokeAPI for Pokémon names, types, and details, and on remote artwork images. It requires network access during normal use, but no API key or database setup. The page load fetches types; browser requests fetch the list and details. Request failures can therefore affect different parts of the page.
 
