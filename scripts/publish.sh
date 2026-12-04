@@ -32,6 +32,7 @@ else
   npx vitest run --maxWorkers=2
   npm run test:e2e
   node scripts/verify-time-travel.mjs
+  node scripts/verify-editor.mjs
   node scripts/verify-pokedex.mjs
   node scripts/verify-stress.mjs
   node scripts/verify-ssr-sql.mjs

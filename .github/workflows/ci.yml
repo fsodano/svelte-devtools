@@ -84,6 +84,8 @@ jobs:
       - run: npm run test:e2e
       - name: Verify the SvelteKit Spring counter time travel
         run: node scripts/verify-time-travel.mjs
+      - name: Verify the editor launch and the project-root boundary
+        run: node scripts/verify-editor.mjs
       - name: Verify large-tree lifecycle and API sync
         run: node scripts/verify-stress.mjs
       - name: Verify real SSR and SQLite observability
