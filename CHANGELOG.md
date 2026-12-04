@@ -19,6 +19,11 @@
 - CI runs the release scripts under npm 12 as well, so a change to npm that breaks them is caught before a release.
 - The runtime guide described a "Phase 1 — passive buffer" that the plugin did not implement. It now describes the real loading and queueing behavior.
 - The `window.__SVELTE_DEVTOOLS_RUNTIME__` type described the placeholder runtime. It now describes the live runtime, so the type no longer lists members the runtime does not have.
+- The agent guide described the dock authorization of an older Vite DevTools host, and the mandatory time-travel procedure used that flow. The guide now uses the six-digit `devframe auth code` of the supported `@vitejs/devtools` 0.4.8 host and points at `node scripts/verify-time-travel.mjs`, which runs the same assertions.
+- The agent guide selected snapshots with selectors that the panel does not render, and it rebuilt the panel in a directory that made the next command start the panel package server instead of the fixture.
+- The server guide described one response preview limit for every server span. The SvelteKit span and the fetch span use different limits, and the guide now states each one.
+- The status endpoint did not advertise the command polling endpoints. `GET /__svelte-devtools/api/` now lists `/api/commands` and `/api/commands/result`.
+- The contributor guide did not name the time-travel, editor, and Pokédex checks that the browser job runs, and the MCP quick reference did not name the `commands/result` endpoint.
 
 ### Removed
 
@@ -35,6 +40,7 @@
 - The publish script skips a package that is already on the registry at the release version. A publish that stops part way through can now be run again.
 - The publish script takes `--skip-validation`, which skips the test, browser, stress, SSR, production, and consumer checks. It still builds the packages and runs the package gate. A failed publish now explains how to supply a two-factor code.
 - `npm run bump-version <version>` moves every release reference in one step. It updates the manifests, the internal dependency ranges, the shared `DEVTOOLS_VERSION` constant, the lockfile, and the docs that name the release. `npm run bump-version -- --check` reports a reference that names another version, and CI runs it.
+- The MCP package declares the same Node.js engine range as the Vite plugin: `^20.19.0 || >=22.12.0`.
 
 ### Security
 

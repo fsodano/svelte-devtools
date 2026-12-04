@@ -144,10 +144,10 @@ All server trace events share the outer envelope `{ id, type, timestamp, duratio
 | `statusCode` | `number \| undefined` | HTTP response status code (`0` on network failure in `fetch`). |
 | `_handler` | `'sveltekit' \| 'fetch-interceptor' \| 'generic'` | Producer that recorded the span. |
 | `contentType` | `string` | Response `content-type` header value. |
-| `requestBody` | `string \| undefined` | UTF-8 request body preview (up to 2,000 bytes). Non-string `RequestInit.body` values record `'(stream or binary body)'`. |
-| `requestBodyTruncated` | `boolean \| undefined` | `true` if the request preview exceeded 2,000 bytes, timed out after 250 ms, or was a non-string stream/binary payload. |
-| `responsePreview` | `string` | UTF-8 response body preview. Limited to 2,000 bytes when `content-type` contains `'json'`, or 500 bytes for HTML and other content types, with a 250 ms read deadline. |
-| `responseBodyTruncated` | `boolean` | `true` if the response body exceeded the preview byte limit or the 250 ms read deadline. |
+| `requestBody` | `string \| undefined` | Request body preview. A string `RequestInit.body` keeps its first 2,000 characters. A `Request` input is read with the 2,000-byte limit and the 250 ms deadline. A non-string `RequestInit.body` value records `'(stream or binary body)'`. |
+| `requestBodyTruncated` | `boolean \| undefined` | `true` if the string body exceeded 2,000 characters, if the `Request` preview exceeded 2,000 bytes or timed out after 250 ms, or if the payload was a non-string stream or binary body. |
+| `responsePreview` | `string` | UTF-8 response body preview, with a 250 ms read deadline on both span producers. SvelteKit request spans (`_handler: 'sveltekit'`, types `server:ssr` and `server:error`) limit the preview to 2,000 bytes when `content-type` contains `'json'`, or 500 bytes for HTML and other content types. The outbound fetch span (`server:request`, `_handler: 'fetch-interceptor'`) always keeps the 2,000-byte limit. |
+| `responseBodyTruncated` | `boolean` | `true` if the response body exceeded the preview byte limit of its span or the 250 ms read deadline. |
 | `responseSize` | `number \| undefined` | Exact response byte count when known and not truncated (`undefined` on truncated SvelteKit/fetch clone streams). |
 | `reqHeaders` | `Record<string, unknown>` | Request headers. On generic Vite middleware spans, only `content-type`, `accept`, and `cookie: '[present]'` are kept. On SvelteKit and `fetch` spans, headers are copied from the `Headers` object without automatic redaction. |
 | `resHeaders` | `Record<string, unknown>` | Response headers. |

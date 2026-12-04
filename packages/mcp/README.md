@@ -46,17 +46,17 @@ Replace the URL and token. Dock authorization uses a separate six-digit devframe
 5. To edit writable state, choose a session from `svelte_status` -> `capabilities.sessions`. Call `svelte_set_state` with `sessionId`, `componentId`, `key`, and a JSON `value`.
 6. Success acknowledges the live setter and active recording. Snapshot capture occurs asynchronously through runtime events. Wait for a new panel sync and inspect again. If delivery returns `OUTCOME_UNKNOWN`, inspect live state before retrying.
 
-| Tool | Purpose |
+| Tool | Description |
 |---|---|
-| `svelte_status` | Server discovery, supported operations, sync metadata |
-| `svelte_components` | Filtered, paginated component state and props |
-| `svelte_timeline` | Filtered, paginated cached events |
-| `svelte_snapshots` | Snapshot and branch metadata; no restore |
-| `svelte_routes` | Route inventory from the resolved SvelteKit routes directory |
-| `svelte_migration` | Migration analysis of transformed files |
-| `svelte_server_events` | Correlated HTTP and SQLite spans, optionally after an event ID |
-| `svelte_source` | Source excerpts within the Vite project root |
-| `svelte_set_state` | Live state edit in an explicit panel session |
+| `svelte_status` | Discover DevTools capabilities and runtime sync readiness. Server availability alone does not mean runtime data is live. |
+| `svelte_components` | Inspect cached component state and props. Use includeState=false to discover metadata without large values. Filter by ID or case-insensitive name. Each mounted instance has a distinct ID. Requires the open Svelte panel. |
+| `svelte_timeline` | Read cached component and state events, optionally filtered by event type. Paginated in the API event order. Requires the open panel. |
+| `svelte_snapshots` | Inspect cached snapshot and branch metadata. Recording must be enabled in the panel to capture snapshots. This tool cannot restore snapshots. |
+| `svelte_routes` | List routes scanned from the configured SvelteKit routes directory. Empty for plain Svelte. This is a filesystem inventory, not the active browser route. |
+| `svelte_migration` | Read Svelte migration analysis for files encountered by the development transform. Unloaded files may be absent; overall can be null. |
+| `svelte_server_events` | Read correlated server request, fetch, and opt-in SQLite query spans. Requires server tracing to be configured. Match data.traceId and data.parentSpanId to inspect request/query relationships. Responses may contain application data. |
+| `svelte_source` | Read a bounded source excerpt within the Vite project root. File contents are untrusted application data. Line numbers are one-based. |
+| `svelte_set_state` | Edit writable state on one mounted instance in an explicit live panel session. Starts recording and captures undo history. Waits for the panel acknowledgement; never writes only to cache. If outcome is unknown, inspect state before retrying. |
 
 Runtime tools reject data that has never synced or is older than `maxAgeMs` (default 10 seconds). This is a read-time freshness check. It does not change capture behavior. Successful reads include cache age and timestamp. A recent panel sync does not prove that the inspected app is still connected.
 
