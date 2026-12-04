@@ -74,5 +74,11 @@ try {
   console.log(`Pokédex passed: 20 distinct cards selected, card→page→layout ancestry, source navigation. Screenshots: ${output}`);
 } finally {
   await browser.close();
-  server.kill('SIGTERM');
+  if (server.exitCode === null) {
+    server.kill('SIGTERM');
+    await new Promise(resolve => {
+      const timeout = setTimeout(() => { server.kill('SIGKILL'); resolve(); }, 2000);
+      server.once('exit', () => { clearTimeout(timeout); resolve(); });
+    });
+  }
 }
