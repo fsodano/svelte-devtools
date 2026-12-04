@@ -34,7 +34,7 @@ Use this skill when the task involves installing or configuring the DevTools plu
 Guide for AI agents to debug Svelte 5 apps using the DevTools agent interfaces. Covers:
 
 - MCP-first discovery with nine tools (`svelte_status`, `svelte_components`, `svelte_timeline`, `svelte_snapshots`, `svelte_routes`, `svelte_migration`, `svelte_server_events`, `svelte_source`, `svelte_set_state`)
-- Token-authenticated HTTP REST API at `/__svelte-devtools/api/*` (status, components, timeline, server-events, snapshots, migration, routes, remote, source, set-state, commands, sync)
+- Token-authenticated HTTP REST API at `/__svelte-devtools/api/*` (status, components, timeline, server-events, snapshots, migration, routes, remote, source, set-state, commands, commands/result, sync)
 - Build metadata RPC methods (6 live: `build-status`, `get-components`, `component-state`, `migration-score`, `open-in-editor`, `rescan`)
 - Browser console globals (`__SVELTE_DEVTOOLS_RUNTIME__`, `__SVELTE_DEVTOOLS_QUEUE__`, `__SVELTE_DEVTOOLS_REGISTRY__`, `__SVELTE_DEVTOOLS__`)
 - Common scenarios and fixes

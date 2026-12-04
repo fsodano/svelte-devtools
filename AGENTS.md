@@ -25,10 +25,13 @@ The DevTools panel at `/__svelte-devtools/` is served from **`packages/client/di
 
 **Any changes to `packages/client/src/` require a rebuild to take effect:**
 ```bash
-cd packages/client && npm run build
-# Then restart the dev server
-kill $(lsof -ti:5174) && npx vite dev --port 5174
+npm run build:client
+# Then restart the fixture server, from the repository root
+kill $(lsof -ti:5174) 2>/dev/null; sleep 0.5
+npm run dev --prefix tests/apps/svelte-kit -- --port 5174 --strictPort
 ```
+
+Run the build from the repository root. `cd packages/client` inside the same code block changes the directory for the next command, so `npx vite dev` would start the Vite server of the panel package instead of the fixture. `kill $(lsof -ti:5174) && npx vite dev` never starts the server at all when nothing listens on the port, because `kill` fails first and `&&` stops the chain.
 
 **Without rebuilding, your changes will NOT appear in the DevTools panel.** The Vite dev server for the test app does NOT compile the client source on demand — it serves the pre-built `dist/` directory.
 
@@ -89,7 +92,7 @@ The DevTools exposes a token-authenticated REST API at `/__svelte-devtools/api/`
 
 - **Two separate credentials**: Dock authorization uses the **six-digit `devframe auth code`** printed by the Vite host in the server terminal. The HTTP API and MCP server use the **`SVELTE_DEVTOOLS_TOKEN` bearer token**.
 - **Authentication**: Every `/__svelte-devtools/api/*` request requires the per-run token. Send it as an `Authorization: Bearer <token>` header. Use the `?token=<token>` query parameter only for beacon-only requests (`navigator.sendBeacon`) that cannot set headers. Requests without a valid token receive `401`. Set `SVELTE_DEVTOOLS_TOKEN` before starting the dev server to fix the token, or copy it from the server terminal.
-- **CORS allow-list**: CORS is allow-listed, not wildcard. Origins are reflected only for `http://localhost:*`, `http://127.0.0.1:*`, and configured origins (paired with `Vary: Origin`). Requests without an `Origin` header receive no CORS header.
+- **CORS allow-list**: CORS is allow-listed, not wildcard. Origins are reflected only for `http(s)://localhost:*`, `http(s)://127.0.0.1:*`, `http(s)://[::1]:*`, and configured origins (paired with `Vary: Origin`). Requests without an `Origin` header receive no CORS header.
 - **Panel sync dependency**: Runtime endpoints (`components`, `timeline`, `snapshots`, `remote`, `set-state`) read from the panel cache synced by an open, authorized Svelte DevTools panel.
 
 ### API Endpoints
@@ -268,8 +271,9 @@ await page.waitForTimeout(500);
 let dom = await page.locator('p:has-text("count:")').first().textContent();
 console.log('Before:', dom);
 
-// Click a snapshot dot to restore
-const dots = await iframe.locator('.snap-dot').all();
+// Click a snapshot dot to restore. The dots are buttons with the
+// aria-label "Select snapshot <number>".
+const dots = await iframe.locator('.dot').all();
 await dots[2].click();  // Restore to snapshot index 2
 await page.waitForTimeout(3000);
 
@@ -287,20 +291,20 @@ await page.waitForTimeout(500);
 dom = await page.locator('p:has-text("count:")').first().textContent();
 console.log('After increment:', dom);
 
-// Check branch grid layout
+// Check the snapshot list layout
 const gridInfo = await iframe.evaluate(() => {
-  const grid = document.querySelector('.snap-list');
+  const grid = document.querySelector('.list');
   return {
     exists: !!grid,
     children: grid?.children.length ?? 0,
   };
 });
-console.log('Snap-list:', gridInfo);
+console.log('Snapshot list:', gridInfo);
 ```
 
 ### Complete Test Scripts
 
-See `tests/e2e/` (`devtools.spec.ts`, `navigation.spec.ts`, `panel-helpers.mjs`) and `scripts/` (`verify-time-travel.mjs`, `verify-ssr-sql.mjs`, `verify-pokedex.mjs`, `verify-stress.mjs`, `verify-editor.mjs`, `verify-production.mjs`, `verify-package-consumer.mjs`) for maintained end-to-end verification scripts.
+See `tests/e2e/` (`devtools.spec.ts`, `navigation.spec.ts`, `panel-workflows.spec.ts`, `panel-helpers.mjs`) and `scripts/` (`verify-time-travel.mjs`, `verify-ssr-sql.mjs`, `verify-pokedex.mjs`, `verify-stress.mjs`, `verify-editor.mjs`, `verify-production.mjs`, `verify-package-consumer.mjs`) for maintained end-to-end verification scripts.
 
 ### Common Pitfalls
 
@@ -311,83 +315,65 @@ See `tests/e2e/` (`devtools.spec.ts`, `navigation.spec.ts`, `panel-helpers.mjs`)
 
 ## Mandatory: Time Travel Verification Procedure
 
-> **Note:** On the supported `@vitejs/devtools` 0.4.8 host, `scripts/verify-time-travel.mjs` runs this exact assertion sequence using `openDevToolsPanel` (six-digit `devframe auth code`). The script starts and stops its own SvelteKit server on port `5174`. The procedure block below is preserved verbatim as the mandatory specification.
+> **Note:** `scripts/verify-time-travel.mjs` runs this procedure against the supported `@vitejs/devtools` 0.4.8 host. It uses `openDevToolsPanel` from `tests/e2e/panel-helpers.mjs`, reads the six-digit `devframe auth code` from the server log, and starts and stops its own SvelteKit server on port `5174`.
 
-Before declaring any time-travel fix complete, you MUST execute THIS exact test:
+Before declaring any time-travel fix complete, you MUST run `node scripts/verify-time-travel.mjs` and it MUST print:
+
+```text
+Time travel passed: record 2/2; undo 1/2 at 0; redo 2/2 at 1, no phantom snapshot.
+```
+
+The script fails when any assertion fails. The procedure that it runs is:
 
 ```mjs
-// 1. Authenticate (tmux method)
-await page.goto('http://localhost:5174/');
-const token = execSync("bash -c 'sleep 0.2; tmux capture-pane -t svelte-kit -p -S -10'")
-  .toString().match(/Manual Auth Token : (\S+)/)?.[1];
-await page.evaluate(() => {
-  const dock = document.querySelector('vite-devtools-dock-embedded')?.shadowRoot;
-  dock?.querySelector('button')?.click();
-});
-await page.locator('input').first().fill(token);
-await page.evaluate(() => {
-  const dock = document.querySelector('vite-devtools-dock-embedded')?.shadowRoot;
-  Array.from(dock.querySelectorAll('button')).find(b => b.textContent?.includes('Authorize'))?.click();
-});
-await page.waitForTimeout(2000);
+// 1. Authenticate with the six-digit code from the server log.
+//    The helper fills the six text boxes named "Digit 1 of 6" through
+//    "Digit 6 of 6". Filling the last digit submits the form.
+const frame = await openDevToolsPanel(page, 'http://localhost:5174/', readLatestCode);
 
-// 2. Open Svelte DevTools
-await page.evaluate(() => {
-  document.querySelector('vite-devtools-dock-embedded')?.shadowRoot
-    ?.querySelector('button[title="Svelte"]')?.click();
-});
-await page.waitForTimeout(4000);
-
-// 3. Open Time Travel tab AND click Record to enable snapshot capture
-//    The panel starts in "Paused" state — NO snapshots are captured until
-//    the Record button (.record-btn) is clicked. Without this, the panel
-//    shows "No snapshots — Click Record and interact with your app".
-const iframe = page.frames().find(f => f.url().includes('svelte-devtools'));
-await iframe.locator('button', { hasText: 'Time Travel' }).click();
+// 2. Open the Time Travel tab AND click Record to enable snapshot capture.
+//    The panel starts in "Paused" state. No snapshot is captured until the
+//    Record button (.record-btn) is clicked. Without this, the panel shows
+//    "No snapshots — Click Record and interact with your app".
+await frame.locator('button', { hasText: 'Time Travel' }).click();
 await page.waitForTimeout(1000);
-await iframe.locator('.record-btn').click(); // Toggles "Paused" → "Recording"
+await frame.locator('.record-btn').click(); // Toggles "Paused" → "Recording"
 await page.waitForTimeout(500);
 
-// 4. Now interact: click counter ONCE and wait for Spring settlement
+// 3. Now interact: click counter ONCE and wait for Spring settlement
 await page.evaluate(() => {
-  Array.from(document.querySelectorAll('button'))
-    .find(b => b.getAttribute('aria-label')?.includes('Increase'))
-    ?.click();
+  [...document.querySelectorAll('button')]
+    .find(b => b.getAttribute('aria-label')?.includes('Increase'))?.click();
 });
 await page.waitForTimeout(5000);
 
-// 5. VERIFY: 2 snapshots (mount + state)
-const snap1 = await iframe.locator('.count').textContent();
-console.assert(snap1?.trim() === '2 / 2', 'Expected 2/2 snapshots, got ' + snap1);
+// 4. VERIFY: 2 snapshots (mount + state)
+assert.equal((await frame.locator('.count').textContent())?.trim(), '2 / 2');
 
-// 6. Click UNDO — wait for Spring to settle
-await iframe.locator('.tb-btn').first().click();
+// 5. Click UNDO — wait for Spring to settle
+await frame.locator('.tb-btn').first().click();
 await page.waitForTimeout(4000);
 
-// 7. VERIFY: counter at 0, snap 1/2
-const snap2 = await iframe.locator('.count').textContent();
-console.assert(snap2?.trim() === '1 / 2', 'Expected 1/2 after undo, got ' + snap2);
+// 6. VERIFY: counter at 0, snap 1/2
+assert.equal((await frame.locator('.count').textContent())?.trim(), '1 / 2');
+assert.equal((await page.locator('.counter-digits strong:not(.hidden)').textContent())?.trim(), '0');
 
-// 8. Click REDO — wait for Spring to settle  
-await iframe.locator('.tb-btn').nth(1).click();
+// 7. Click REDO — wait for Spring to settle
+await frame.locator('.tb-btn').nth(1).click();
 await page.waitForTimeout(5000);
 
-// 9. CRITICAL VERIFY: snapshots still 2/2 (NOT 3/3)
-const snap3 = await iframe.locator('.count').textContent();
-console.assert(snap3?.trim() === '2 / 2', 'Expected 2/2 after redo, got ' + snap3);
-
-// 10. Counter value correct
-const counter = await page.locator('.counter-digits strong:not(.hidden)').textContent();
-console.assert(counter?.trim() === '1', 'Expected counter 1, got ' + counter);
+// 8. CRITICAL VERIFY: snapshots still 2/2 (NOT 3/3), counter back at 1
+assert.equal((await frame.locator('.count').textContent())?.trim(), '2 / 2');
+assert.equal((await page.locator('.counter-digits strong:not(.hidden)').textContent())?.trim(), '1');
 ```
 
 **FAILURE CONDITIONS:**
-- If step 9 shows `3/3`, the fix is **not working**. Debug the `lastRestoredSnapshotJSON` dedup in `doCapture`.
-- If the iframe locator fails, the DevTools panel may have opened as a popup instead. Fall back to `page.evaluate()` for iframe access.
+- If the snapshot counter shows `3 / 3` after the redo, the fix is **not working**. Debug the `lastRestoredSnapshotJSON` dedup in `doCapture`.
+- If the panel opens as a popup instead of an iframe, the iframe locator fails. Fall back to `page.evaluate()` for iframe access.
 
 **CRITICAL: After any change to `packages/client/src/`, rebuild:**
 ```bash
-cd packages/client && npm run build
+npm run build:client
 ```
 Then restart the dev server. Without this, the changes are NOT served.
 

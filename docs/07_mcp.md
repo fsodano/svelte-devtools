@@ -46,7 +46,7 @@ For local repository development, run `npm run build` at the workspace root and 
 
 All read-only tools carry MCP annotations `{ readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }`. `svelte_set_state` carries `{ readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false }`.
 
-| Tool | Source | Parameters (with Zod defaults and bounds) | Description |
+| Tool | Source | Parameters (with Zod defaults and bounds) | Purpose and response |
 |------|--------|-------------------------------------------|-------------|
 | `svelte_status` | Server + cache metadata | None | Returns plugin version, `apiVersion`, `capabilities.sessions`, `capabilities.runtimeData` (`hasSynced`, `cachedAt`, `ageMs`), and `operations`. Call this first. |
 | `svelte_components` | Panel cache (requires open panel) | `id?: string`<br>`name?: string` (case-insensitive substring)<br>`includeState?: boolean` (default `true`)<br>`sessionId?: string` (min length `1`)<br>`offset?: int >= 0` (default `0`)<br>`limit?: int 1..500` (default `100`)<br>`maxAgeMs?: int 0..3600000` (default `10000`) | Returns mounted component instances (`{ ok, freshness, sessionId, total, offset, components }`). When `includeState: false`, returns only `{ id, name, filename, parentId }` per component. |

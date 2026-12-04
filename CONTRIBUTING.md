@@ -122,7 +122,7 @@ If an API changes, update [docs/06_api.md](docs/06_api.md) and affected examples
 
 CI (`.github/workflows/ci.yml`) runs two jobs:
 1. **Verify** (Node 22 + npm 11, Node 24 + npm 11, Node 24 + npm 12): `npm ci`, `npm run build`, `npm run check`, `node scripts/bump-version.mjs --check`, Todo SQLite native fixture install, `npx vitest run --maxWorkers=2`, and `npm run release:check`.
-2. **Browser** (Node 24): `npm run test:e2e`, `verify-stress.mjs`, `verify-ssr-sql.mjs`, SvelteKit and Todo SQLite production builds plus `verify-production.mjs`, and `verify-package-consumer.mjs`.
+2. **Browser** (Node 24): `npm run test:e2e`; `node scripts/verify-time-travel.mjs`, `node scripts/verify-editor.mjs`, `node scripts/verify-stress.mjs`, `node scripts/verify-ssr-sql.mjs`, and `node scripts/verify-pokedex.mjs`; SvelteKit and Todo SQLite production builds plus `node scripts/verify-production.mjs`; and `node scripts/verify-package-consumer.mjs`.
 
 CI never publishes packages. `npm run release:check` verifies that all five publishable workspaces share the root release version and `DEVTOOLS_VERSION`, use plain semver internal ranges (no `file:` or `workspace:` specifiers), include required metadata, `README.md`, and matching `LICENSE` files, and pack cleanly with `npm pack --dry-run --json` under both npm 11 and npm 12.
 

@@ -322,6 +322,31 @@ describe('handleApiRequest', () => {
             expect(body.endpoints).toBeInstanceOf(Array);
             expect((body.endpoints as string[]).length).toBeGreaterThan(0);
         });
+
+        it('advertises every mounted endpoint', async () => {
+            const req = authReq();
+            const res = createMockRes();
+            await handleApiRequest(req, res, mockServer, '/status');
+
+            const body = parseRes(res) as Record<string, unknown>;
+            const endpoints = body.endpoints as string[];
+            for (const endpoint of [
+                '/__svelte-devtools/api/components',
+                '/__svelte-devtools/api/timeline',
+                '/__svelte-devtools/api/server-events',
+                '/__svelte-devtools/api/migration',
+                '/__svelte-devtools/api/source',
+                '/__svelte-devtools/api/snapshots',
+                '/__svelte-devtools/api/set-state',
+                '/__svelte-devtools/api/remote',
+                '/__svelte-devtools/api/sync',
+                '/__svelte-devtools/api/routes',
+                '/__svelte-devtools/api/commands',
+                '/__svelte-devtools/api/commands/result',
+            ]) {
+                expect(endpoints).toContain(endpoint);
+            }
+        });
     });
 
     // ── Components ──

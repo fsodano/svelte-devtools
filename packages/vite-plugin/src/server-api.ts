@@ -166,6 +166,8 @@ export async function handleApiRequest(
                         '/__svelte-devtools/api/remote',
                         '/__svelte-devtools/api/sync',
                         '/__svelte-devtools/api/routes',
+                        '/__svelte-devtools/api/commands',
+                        '/__svelte-devtools/api/commands/result',
                     ],
                     legacyEndpoints: '/__svelte-devtools/server-events, /__svelte-devtools/migration-score',
                     auth: 'Bearer token (header) or ?token= (query)',
