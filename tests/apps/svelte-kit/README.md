@@ -50,7 +50,7 @@ npm run check --prefix tests/apps/svelte-kit
 npm run build --prefix tests/apps/svelte-kit
 ```
 
-The root `npm run test:e2e` starts its own servers on 5173 and 5174. Stop manual servers on those ports first. The suite covers navigation and Spring regressions. The dedicated [time-travel script](../../../scripts/verify-time-travel.mjs) additionally documents its required tmux server setup.
+The root `npm run test:e2e` starts its own servers on 5173 and 5174. Stop manual servers on those ports first. The suite covers navigation and Spring regressions. The dedicated [time-travel script](../../../scripts/verify-time-travel.mjs) starts its own SvelteKit server on 5174 and checks the Spring counter record, undo, and redo.
 
 After extension source changes, rebuild with root `npm run build` and restart the fixture. The panel uses prebuilt `packages/client/dist` assets. Production build/preview does not expose DevTools.
 
