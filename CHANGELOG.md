@@ -7,6 +7,7 @@
 - The browser suite now runs the Pokédex check. `node scripts/verify-pokedex.mjs` starts and stops its own Pokédex server on port `5176`, so the check no longer needs a server that a person started by hand. CI installs the Pokédex fixture and runs the check with the other browser checks.
 - The browser suite now runs the time-travel check. `node scripts/verify-time-travel.mjs` starts and stops its own SvelteKit server on port `5174`, so the check no longer needs a tmux session that a person started by hand.
 - The browser suite now runs the editor check. `node scripts/verify-editor.mjs` starts and stops its own plain Svelte server on port `5177` and confirms that the configured editor receives the source path, line, and column, and that a path outside the project root is rejected.
+- The component detail panel shows a count badge on the `Props` and `State` tabs, so a developer sees how many props and state variables a component holds without opening each tab. The badge is hidden when the count is zero. The tab buttons keep the accessible names `Props` and `State`, so the browser suite selectors still match.
 
 ### Fixed
 
