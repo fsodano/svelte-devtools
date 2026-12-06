@@ -2,7 +2,7 @@
 
 **Connect Svelte component instrumentation to the development panel.**
 
-`@fsodano/svelte-devtools-runtime` (`0.4.0`) is the browser runtime in the Svelte DevTools pipeline (`.svelte file -> vite-plugin $inspect injection -> browser runtime -> postMessage -> client panel -> HTTP API`). It tracks mounted component instances, records state and effect events, drives the DOM element inspector, and intercepts browser `fetch` calls for inspection and mocking. The Vite plugin serves this bundle at `/__svelte-devtools/svelte-runtime.js`; applications install `@fsodano/vite-plugin-svelte-devtools` rather than importing this package directly.
+`@fsodano/svelte-devtools-runtime` (`0.4.1`) is the browser runtime in the Svelte DevTools pipeline (`.svelte file -> vite-plugin $inspect injection -> browser runtime -> postMessage -> client panel -> HTTP API`). It tracks mounted component instances, records state and effect events, drives the DOM element inspector, and intercepts browser `fetch` calls for inspection and mocking. The Vite plugin serves this bundle at `/__svelte-devtools/svelte-runtime.js`; applications install `@fsodano/vite-plugin-svelte-devtools` rather than importing this package directly.
 
 ## Public entry points and browser globals
 
@@ -27,7 +27,7 @@ See [runtime architecture](https://github.com/fsodano/svelte-devtools/blob/main/
 To use Svelte DevTools in a Svelte 5.20+ and Vite 8 application, install the [Vite plugin](https://www.npmjs.com/package/@fsodano/vite-plugin-svelte-devtools) and the tested Vite DevTools host:
 
 ```bash
-npm install -D @fsodano/vite-plugin-svelte-devtools@0.4.0 @vitejs/devtools@0.4.8
+npm install -D @fsodano/vite-plugin-svelte-devtools@0.4.1 @vitejs/devtools@0.4.8
 npx svelte-devtools init
 ```
 

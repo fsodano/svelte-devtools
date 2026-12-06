@@ -5,7 +5,7 @@ description: Use when adding Svelte DevTools to a project, debugging Svelte 5 ru
 
 # Svelte DevTools skills
 
-This directory holds skill files for AI agents working with the Svelte DevTools plugin (release 0.4.0).
+This directory holds skill files for AI agents working with the Svelte DevTools plugin (release 0.4.1).
 
 ## Skill files
 
@@ -20,7 +20,7 @@ This directory holds skill files for AI agents working with the Svelte DevTools 
 
 Step-by-step guide to add Svelte DevTools to any project. Covers:
 
-- Installing release 0.4.0 (`@fsodano/vite-plugin-svelte-devtools@0.4.0`) with the tested `@vitejs/devtools@0.4.8` host and running `npx svelte-devtools init`
+- Installing release 0.4.1 (`@fsodano/vite-plugin-svelte-devtools@0.4.1`) with the tested `@vitejs/devtools@0.4.8` host and running `npx svelte-devtools init`
 - Configuring Vite manually for plain Svelte and SvelteKit projects (plugin ordering)
 - Setting up SvelteKit server hooks (`svelteDevToolsHandle` and `noopHandle`) for SSR and request tracing
 - Adding opt-in synchronous SQLite query tracing with `traceSqliteQuery`

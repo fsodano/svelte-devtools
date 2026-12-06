@@ -5,7 +5,7 @@ description: Use when validating Svelte DevTools changes, checking browser autho
 
 # Verify Svelte DevTools
 
-This reference targets Svelte DevTools release 0.4.0 and the tested `@vitejs/devtools` 0.4.8 host on Vite 8.2.2 and Svelte 5.20+. Start with [source installation](../docs/02_vite-plugin.md#installation).
+This reference targets Svelte DevTools release 0.4.1 and the tested `@vitejs/devtools` 0.4.8 host on Vite 8.2.2 and Svelte 5.20+. Start with [source installation](../docs/02_vite-plugin.md#installation).
 
 ## Build and run the maintained tests
 

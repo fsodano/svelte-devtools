@@ -1,6 +1,6 @@
 # Svelte DevTools design guidelines
 
-Use these guidelines when changing the developer panel (`packages/client`) or agent interface (`packages/vite-plugin` HTTP API and `packages/mcp`). They describe both the design contract and how the current v0.4.0 implementation enforces it. Track verification evidence and scope limits in the [completion audit](validation/devtools-completion-audit.md).
+Use these guidelines when changing the developer panel (`packages/client`) or agent interface (`packages/vite-plugin` HTTP API and `packages/mcp`). They describe both the design contract and how the current v0.4.1 implementation enforces it. Track verification evidence and scope limits in the [completion audit](validation/devtools-completion-audit.md).
 
 ## Product principles
 

@@ -2,7 +2,7 @@
 
 **See what your Svelte app is doing. Give your agent the same view.**
 
-`@fsodano/vite-plugin-svelte-devtools` (`0.4.0`) is the primary package in the Svelte DevTools pipeline (`.svelte file -> vite-plugin $inspect injection -> browser runtime -> postMessage -> client panel -> HTTP API`). It instruments Svelte 5 components at build time during `vite dev`, registers the **Svelte** dock entry with `@vitejs/devtools`, serves the prebuilt browser runtime and panel UI, traces SvelteKit requests and opt-in SQLite queries, launches local editors, and hosts the token-authenticated HTTP API at `/__svelte-devtools/api/*`.
+`@fsodano/vite-plugin-svelte-devtools` (`0.4.1`) is the primary package in the Svelte DevTools pipeline (`.svelte file -> vite-plugin $inspect injection -> browser runtime -> postMessage -> client panel -> HTTP API`). It instruments Svelte 5 components at build time during `vite dev`, registers the **Svelte** dock entry with `@vitejs/devtools`, serves the prebuilt browser runtime and panel UI, traces SvelteKit requests and opt-in SQLite queries, launches local editors, and hosts the token-authenticated HTTP API at `/__svelte-devtools/api/*`.
 
 ![Svelte DevTools component inspection](https://raw.githubusercontent.com/fsodano/svelte-devtools/main/docs/media/components.png)
 
@@ -27,7 +27,7 @@ Independent community project. Early development; APIs may change. Requires Svel
 For an existing Vite + Svelte project:
 
 ```bash
-npm install -D @fsodano/vite-plugin-svelte-devtools@0.4.0 @vitejs/devtools@0.4.8
+npm install -D @fsodano/vite-plugin-svelte-devtools@0.4.1 @vitejs/devtools@0.4.8
 npx svelte-devtools init
 npm run dev
 ```
@@ -85,7 +85,7 @@ Keep the authorized Svelte panel open. Configure an MCP-compatible client with t
   "mcpServers": {
     "svelte-devtools": {
       "command": "npx",
-      "args": ["-y", "@fsodano/svelte-devtools-mcp@0.4.0"],
+      "args": ["-y", "@fsodano/svelte-devtools-mcp@0.4.1"],
       "env": {
         "SVELTE_DEVTOOLS_URL": "http://localhost:5173",
         "SVELTE_DEVTOOLS_TOKEN": "replace-with-your-local-token"

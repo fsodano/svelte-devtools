@@ -1,7 +1,7 @@
 # Svelte DevTools — Agent Guide
 
 > Full-stack debugging for Svelte 5.20+ and SvelteKit on Vite 8, built on Vite DevTools Kit.
-> **Status**: Early development (v0.4.0) — APIs may change.
+> **Status**: Early development (v0.4.1) — APIs may change.
 
 ## Quick Reference
 

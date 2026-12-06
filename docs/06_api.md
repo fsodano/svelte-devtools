@@ -1,6 +1,6 @@
 # API reference
 
-This document specifies the public HTTP endpoints, browser globals, Vite plugin options, RPC methods, and TypeScript interfaces for Svelte DevTools `0.4.0`.
+This document specifies the public HTTP endpoints, browser globals, Vite plugin options, RPC methods, and TypeScript interfaces for Svelte DevTools `0.4.1`.
 
 ## Scope, credentials, and retention
 
@@ -295,7 +295,7 @@ All shared contracts are exported from `@fsodano/svelte-devtools-types`:
 
 ```ts
 import {
-  DEVTOOLS_VERSION,        // '0.4.0'
+  DEVTOOLS_VERSION,        // '0.4.1'
   EVENT_TYPES,             // component:mount, component:unmount, state:change, effect:run, trace:trigger, runtime:ready, client:request
   RUNE_TYPES,              // state, derived, effect, effect.pre, props, bindable, inspect, snapshot, untrack, raw, trace:trigger, component-register, runtime-ready
   RPC_METHODS,

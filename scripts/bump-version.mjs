@@ -140,7 +140,11 @@ function updateLockfile(next) {
 /** Replace the old release version in a text file. Returns the number of edits. */
 function updateText(path, previous, next) {
   const before = readFileSync(path, 'utf8');
-  const after = before.replaceAll(previous, next);
+  // A validation record keeps the name of the release it validates, so a bump
+  // must not rename the historical file.
+  const after = before
+    .replaceAll(previous, next)
+    .replaceAll(`release-${next}-validation.md`, `release-${previous}-validation.md`);
   if (before === after) return 0;
   writeFileSync(path, after);
   return before.split(previous).length - 1;

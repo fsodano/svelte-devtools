@@ -1,6 +1,6 @@
 # Vite 8 for Svelte DevTools Plugin Development
 
-> **Current release context (0.4.0):** The fixtures use Vite 8.2.2 and `@vitejs/devtools` 0.4.8. Declared minimums are Vite 8.0.3 and Svelte 5.20. See [source setup](02_vite-plugin.md#installation). The dated audit below is historical: its old dependency table and resolved failure descriptions are not the current package contract. Svelte 5.20 client/SSR compiler checks do not establish a full minimum-version browser matrix.
+> **Current release context (0.4.1):** The fixtures use Vite 8.2.2 and `@vitejs/devtools` 0.4.8. Declared minimums are Vite 8.0.3 and Svelte 5.20. See [source setup](02_vite-plugin.md#installation). The dated audit below is historical: its old dependency table and resolved failure descriptions are not the current package contract. Svelte 5.20 client/SSR compiler checks do not establish a full minimum-version browser matrix.
 
 A practical guide to Vite 8 internals, plugin architecture, and the patterns used by the Svelte DevTools plugin. This doc assumes you know what Vite does at a high level. It focuses on what changed in Vite 8 and how to work with it effectively for DevTools plugin development.
 
@@ -712,7 +712,7 @@ Vite 8 is a significant change from Vite 7, but the plugin API surface for DevTo
 - **SvelteKit** bypasses `transformIndexHtml`. Use `transformPageChunk` via the handle export instead.
 - **`magic-string` and `@babel/parser`** remain the right tools for source-code manipulation inside transform hooks.
 
-The plugin's peer dependencies in `packages/vite-plugin/package.json` are declared as `"vite": "^8.0.3"`, `"svelte": "^5.20.0"`, and optional `"@sveltejs/kit": "^2.55.0"`, with runtime dependencies on `"@vitejs/devtools-kit": "^0.4.0"`, `"@babel/parser": "^8.1.2"`, `"magic-string": "^1.4.5"`, and `"sirv": "^3.0.2"`. The repository test fixtures pin `vite` `8.2.2` and `@vitejs/devtools` `0.4.8`.
+The plugin's peer dependencies in `packages/vite-plugin/package.json` are declared as `"vite": "^8.0.3"`, `"svelte": "^5.20.0"`, and optional `"@sveltejs/kit": "^2.55.0"`, with runtime dependencies on `"@vitejs/devtools-kit": "^0.4.1"`, `"@babel/parser": "^8.1.2"`, `"magic-string": "^1.4.5"`, and `"sirv": "^3.0.2"`. The repository test fixtures pin `vite` `8.2.2` and `@vitejs/devtools` `0.4.8`.
 
 ---
 
@@ -722,10 +722,10 @@ The plugin's peer dependencies in `packages/vite-plugin/package.json` are declar
 **Scope:** `@fsodano/vite-plugin-svelte-devtools` (packages/vite-plugin)
 **Verdict:** Largely compatible — 4 issues found (2 high, 1 medium, 1 low), 3 optimization opportunities.
 
-> **Update (2026-08-04 / v0.4.0):** The 🔴 Must Fix items from this historical audit have been **resolved**:
+> **Update (2026-08-04 / v0.4.1):** The 🔴 Must Fix items from this historical audit have been **resolved**:
 > - ✅ `ViteDevToolsNodeContext` from `@vitejs/devtools-kit` is imported and used (`packages/vite-plugin/src/index.ts:21,65,430`)
 > - ✅ `ctx.messages` access replaced with `ctx.logs` (`packages/vite-plugin/src/index.ts:517-527`)
-> - ✅ `@vitejs/devtools-kit: ^0.4.0` added to dependencies (was `^0.1.11` proposed)
+> - ✅ `@vitejs/devtools-kit: ^0.4.1` added to dependencies (was `^0.1.11` proposed)
 > - ✅ `sirv` upgraded to `^3.0.2`, `@babel/parser` to `^8.1.2`, and `magic-string` to `^1.4.5`
 > - 🟡 Still open: `transform` hook-level `filter: { id: /\.svelte$/ }` optimization — the hook still uses `createFilter(include, exclude)` and a `.svelte-kit/generated` guard inside the handler (`packages/vite-plugin/src/index.ts:539-541`)
 
