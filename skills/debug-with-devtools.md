@@ -5,7 +5,7 @@ description: Use when debugging Svelte 5 reactivity issues, inspecting component
 
 # Debugging with Svelte DevTools
 
-Reference for Svelte DevTools 0.4.0 on Svelte 5.20+ and Vite 8 with `@vitejs/devtools` 0.4.8. Use MCP first for agent discovery and runtime inspection. See [MCP setup](../docs/07_mcp.md) for the local stdio server.
+Reference for Svelte DevTools 0.4.1 on Svelte 5.20+ and Vite 8 with `@vitejs/devtools` 0.4.8. Use MCP first for agent discovery and runtime inspection. See [MCP setup](../docs/07_mcp.md) for the local stdio server.
 
 ## Credentials and prerequisites
 
@@ -135,7 +135,7 @@ You can also inspect runtime state directly in the browser console on the applic
 // 1. Internal runtime (called by injected component code)
 window.__SVELTE_DEVTOOLS_RUNTIME__
 // {
-//   version: '0.4.0',
+//   version: '0.4.1',
 //   init(): void,
 //   registerComponent(id, name, filename, sourceLocation?): void,
 //   unregisterComponent(id): void,
@@ -163,7 +163,7 @@ window.__SVELTE_DEVTOOLS_REGISTRY__
 // 4. Public inspection API used by the DevTools panel
 window.__SVELTE_DEVTOOLS__
 // {
-//   version: '0.4.0',
+//   version: '0.4.1',
 //   enabled: true,
 //   getComponentTree(): ComponentInstance[],
 //   getAllComponents(): ComponentInstance[],

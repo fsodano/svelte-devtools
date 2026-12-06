@@ -8,7 +8,7 @@ The MCP server does not instrument components or connect to the browser directly
 
 ### Prerequisites
 
-1. Install and configure `@fsodano/vite-plugin-svelte-devtools@0.4.0` and `@vitejs/devtools@0.4.8` in your Svelte 5 or SvelteKit project (see [Vite plugin installation](02_vite-plugin.md#installation)).
+1. Install and configure `@fsodano/vite-plugin-svelte-devtools@0.4.1` and `@vitejs/devtools@0.4.8` in your Svelte 5 or SvelteKit project (see [Vite plugin installation](02_vite-plugin.md#installation)).
 2. Start the Vite dev server with a known `SVELTE_DEVTOOLS_TOKEN` in the environment (or copy the generated token printed in the dev-server terminal).
 3. Open the application in Chromium, click **Unauthorized** in the Vite DevTools dock, enter the six-digit `devframe auth code` from the terminal, and open the **Svelte** panel.
 
@@ -30,7 +30,7 @@ The MCP server does not instrument components or connect to the browser directly
   "mcpServers": {
     "svelte-devtools": {
       "command": "npx",
-      "args": ["-y", "@fsodano/svelte-devtools-mcp@0.4.0"],
+      "args": ["-y", "@fsodano/svelte-devtools-mcp@0.4.1"],
       "env": {
         "SVELTE_DEVTOOLS_URL": "http://localhost:5173",
         "SVELTE_DEVTOOLS_TOKEN": "replace-with-your-local-token"

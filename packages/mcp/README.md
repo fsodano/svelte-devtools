@@ -1,10 +1,10 @@
 # Svelte DevTools MCP
 
-`@fsodano/svelte-devtools-mcp` (`0.4.0`) is the Model Context Protocol (MCP) adapter at the end of the Svelte DevTools pipeline (`.svelte file -> vite-plugin $inspect injection -> browser runtime -> postMessage -> client panel -> HTTP API -> MCP stdio server`). It exposes eight read-only inspection tools and one acknowledged state-edit tool over stdio, using the Vite plugin's token-authenticated HTTP API (`/__svelte-devtools/api/*`) as its data transport.
+`@fsodano/svelte-devtools-mcp` (`0.4.1`) is the Model Context Protocol (MCP) adapter at the end of the Svelte DevTools pipeline (`.svelte file -> vite-plugin $inspect injection -> browser runtime -> postMessage -> client panel -> HTTP API -> MCP stdio server`). It exposes eight read-only inspection tools and one acknowledged state-edit tool over stdio, using the Vite plugin's token-authenticated HTTP API (`/__svelte-devtools/api/*`) as its data transport.
 
 ## Public entry points and CLI
 
-- `svelte-devtools-mcp` (`dist/cli.js`) — stdio CLI binary started by MCP clients (`npx -y @fsodano/svelte-devtools-mcp@0.4.0`). Reads `SVELTE_DEVTOOLS_URL` (default `http://localhost:5173`) and `SVELTE_DEVTOOLS_TOKEN` from the environment.
+- `svelte-devtools-mcp` (`dist/cli.js`) — stdio CLI binary started by MCP clients (`npx -y @fsodano/svelte-devtools-mcp@0.4.1`). Reads `SVELTE_DEVTOOLS_URL` (default `http://localhost:5173`) and `SVELTE_DEVTOOLS_TOKEN` from the environment.
 - `@fsodano/svelte-devtools-mcp` (`dist/index.js`, `dist/index.d.ts`) — exports `createDevtoolsMcpServer(options)`, `DevtoolsMcpOptions`, `MAX_HTTP_RESPONSE_BYTES` (4 MiB), and `MAX_TOOL_OUTPUT_BYTES` (512 KiB).
 
 ## Connect to your running app
@@ -23,7 +23,7 @@ Open the app, authorize the Vite dock with the terminal's six-digit devframe cod
   "mcpServers": {
     "svelte-devtools": {
       "command": "npx",
-      "args": ["-y", "@fsodano/svelte-devtools-mcp@0.4.0"],
+      "args": ["-y", "@fsodano/svelte-devtools-mcp@0.4.1"],
       "env": {
         "SVELTE_DEVTOOLS_URL": "http://localhost:5173",
         "SVELTE_DEVTOOLS_TOKEN": "your-local-token"

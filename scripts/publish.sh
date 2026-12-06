@@ -55,21 +55,28 @@ RELEASE_VERSION="$(node -p "require('./package.json').version")"
 while IFS= read -r package; do
   # A publish can stop part way through, for example when the registry rejects
   # one package. Skip what is already on the registry so the script can run
-  # again without failing on the packages that made it.
-  if npm view "$package@$RELEASE_VERSION" version >/dev/null 2>&1; then
+  # again without failing on the packages that made it. The registry accepts a
+  # publish with HTTP 202 and updates the package metadata a few minutes later,
+  # so the version check alone misses a package that is already there. The
+  # tarball answers earlier than the metadata.
+  unscoped="${package##*/}"
+  tarball_url="https://registry.npmjs.org/${package}/-/${unscoped}-${RELEASE_VERSION}.tgz"
+  if npm view "$package@$RELEASE_VERSION" version >/dev/null 2>&1 ||
+    curl -sfI "$tarball_url" >/dev/null 2>&1; then
     echo "Already published, skipping: $package@$RELEASE_VERSION"
     continue
   fi
   npm pack --workspace "$package" --pack-destination "$STAGING" --json > "$STAGING/pack.json"
   TARBALL="$(node -e 'import("./scripts/npm-pack-output.mjs").then((m)=>{process.stdout.write(m.packFilenameFromFile(process.argv[1]))})' "$STAGING/pack.json")"
   # Publish the verified contents without inheriting project-level npm credentials.
-  if ! (cd "$STAGING" && npm publish "$TARBALL" "${PUBLISH_ARGS[@]}"); then
+  # The helper completes npm's passkey challenge when the registry asks for a
+  # second factor: it opens the npm page in the browser, the person touches the
+  # passkey, and it retries the same tarball with the one-time token.
+  if ! (cd "$STAGING" && node "$ROOT/scripts/npm-publish-passkey.mjs" "$TARBALL" "${PUBLISH_ARGS[@]}"); then
     echo >&2
     echo "The publish of $package failed." >&2
-    echo "If the error was EOTP, npm needs a two-factor code for this account:" >&2
-    echo "  - run this in an interactive terminal, so npm can open the passkey challenge in a browser, or" >&2
-    echo "  - pass a recovery code with --otp <code>. A recovery code does not expire, and npm asks once per package." >&2
-    echo "  - run the same command again. Packages already on the registry are skipped." >&2
+    echo "The passkey step needs a browser and a person. If the browser did not open, use the URL printed above." >&2
+    echo "Run the same command again. Packages already on the registry are skipped." >&2
     exit 1
   fi
 done < <(node scripts/release-check.mjs --list)

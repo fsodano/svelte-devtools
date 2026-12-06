@@ -5,7 +5,7 @@ description: Use when installing or configuring @fsodano/vite-plugin-svelte-devt
 
 # Implementing Svelte DevTools
 
-Follow these steps to add Svelte DevTools (release 0.4.0) to a Vite or SvelteKit project.
+Follow these steps to add Svelte DevTools (release 0.4.1) to a Vite or SvelteKit project.
 
 ## Prerequisites
 
@@ -20,10 +20,10 @@ Use Svelte 5 runes in application components. Keep the generated compiler option
 
 ## Installation
 
-In the application directory, install `@fsodano/vite-plugin-svelte-devtools@0.4.0` and `@vitejs/devtools@0.4.8`, then run `npx svelte-devtools init`:
+In the application directory, install `@fsodano/vite-plugin-svelte-devtools@0.4.1` and `@vitejs/devtools@0.4.8`, then run `npx svelte-devtools init`:
 
 ```bash
-npm install -D @fsodano/vite-plugin-svelte-devtools@0.4.0 @vitejs/devtools@0.4.8
+npm install -D @fsodano/vite-plugin-svelte-devtools@0.4.1 @vitejs/devtools@0.4.8
 npx svelte-devtools init
 npm run dev
 ```
@@ -172,12 +172,12 @@ When everything is working:
 | Problem | Likely cause | Fix |
 |---|---|---|
 | Plugin does not load in SvelteKit | Missing `src/hooks.server.ts` or wrong hooks setup | Add `src/hooks.server.ts` with `svelteDevToolsHandle()` and `noopHandle()` guarded by `dev` |
-| Runtime not found (blank iframe) | Runtime package was not built or path resolution failed | For npm users, reinstall `@fsodano/vite-plugin-svelte-devtools@0.4.0` and restart the app. Contributors must run `npm run build` from the repository root |
+| Runtime not found (blank iframe) | Runtime package was not built or path resolution failed | For npm users, reinstall `@fsodano/vite-plugin-svelte-devtools@0.4.1` and restart the app. Contributors must run `npm run build` from the repository root |
 | Blank iframe for the Svelte tab | Client UI package was not built | For npm users, reinstall the plugin and restart the app. Contributors must run `npm run build:client` (or `npm run build`) from the repository root and restart the dev server (`packages/client/dist/` is served statically) |
 | Transform not applied to a component | `include`/`exclude` patterns filter it out, or it is in `.svelte-kit/generated/` | Check `include` and `exclude` patterns. Generated files in `.svelte-kit/generated/` are skipped automatically |
 | Component not in tree | Registration timing or unmounted component | Check `window.__SVELTE_DEVTOOLS_REGISTRY__` in the browser console. Each mounted instance has a unique ID (`svt-<hash>:<uid>`) |
 | State values do not update | `$inspect` injection was disabled or the runtime is not loaded | Verify `/__svelte-devtools/svelte-runtime.js` is in the page HTML and check `window.__SVELTE_DEVTOOLS_RUNTIME__` in the console |
-| `svelte-devtools init` fails with `Install the plugin and host first:` | `@fsodano/vite-plugin-svelte-devtools` or `@vitejs/devtools` is missing from `package.json` `dependencies` or `devDependencies` | Run `npm install -D @fsodano/vite-plugin-svelte-devtools@0.4.0 @vitejs/devtools@0.4.8` |
+| `svelte-devtools init` fails with `Install the plugin and host first:` | `@fsodano/vite-plugin-svelte-devtools` or `@vitejs/devtools` is missing from `package.json` `dependencies` or `devDependencies` | Run `npm install -D @fsodano/vite-plugin-svelte-devtools@0.4.1 @vitejs/devtools@0.4.8` |
 | Svelte 4 patterns not detected | File is already migrated, or file has not been transformed yet | Open a page that imports the component so Vite transforms the `.svelte` file |
 | "Unknown entry" error during dock registration | Wrong dock config structure | Use the flat structure `{ id, title, icon, type: 'iframe', url }`, not a nested `view` object |
 

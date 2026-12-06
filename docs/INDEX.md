@@ -2,7 +2,7 @@
 
 ## Overview
 
-Svelte DevTools 0.4.0 is an early-development npm-workspaces monorepo with five packages. This document maps the repository documentation and contributor workflows. For user installation and feature walkthroughs, start with the root [README](../README.md).
+Svelte DevTools 0.4.1 is an early-development npm-workspaces monorepo with five packages. This document maps the repository documentation and contributor workflows. For user installation and feature walkthroughs, start with the root [README](../README.md).
 
 ## Getting started
 

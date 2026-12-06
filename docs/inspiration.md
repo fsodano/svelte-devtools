@@ -1,8 +1,8 @@
 # Vue DevTools Feature Analysis — Adaptation for Svelte DevTools
 
-> **Historical design context (analyzed 2026-07-23, status snapshot 2026-08-04).** The feature statuses in Sections 1–7 below record an early adaptation checkpoint and are **not** current v0.4.0 capabilities. Several items listed as backlog below (such as active-route highlighting in `RouterHub.svelte`, double-click node-to-detail navigation in `ComponentGraph.svelte`, and correlated SSR/SQLite traces in `NetworkDesk.svelte`) are now implemented.
+> **Historical design context (analyzed 2026-07-23, status snapshot 2026-08-04).** The feature statuses in Sections 1–7 below record an early adaptation checkpoint and are **not** current v0.4.1 capabilities. Several items listed as backlog below (such as active-route highlighting in `RouterHub.svelte`, double-click node-to-detail navigation in `ComponentGraph.svelte`, and correlated SSR/SQLite traces in `NetworkDesk.svelte`) are now implemented.
 >
-> For current release 0.4.0 behavior and evidence, see the [panel comparison matrix](COMPARISON.md), [client guide](04_client.md), [server tracing guide](05_server.md), [MCP guide](07_mcp.md), and [completion audit](validation/devtools-completion-audit.md).
+> For current release 0.4.1 behavior and evidence, see the [panel comparison matrix](COMPARISON.md), [client guide](04_client.md), [server tracing guide](05_server.md), [MCP guide](07_mcp.md), and [completion audit](validation/devtools-completion-audit.md).
 
 > Analysis date: 2026-07-23
 > Source: https://github.com/vuejs/devtools

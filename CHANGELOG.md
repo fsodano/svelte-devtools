@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.1 — 2026-12-06
+
+### Fixed
+
+- The publish script could not finish npm's two-factor challenge on an account that uses a passkey and has no one-time password. The script called `npm publish` directly, and npm opens the passkey page only when stdin and stdout are a terminal. `scripts/publish.sh` now calls `scripts/npm-publish-passkey.mjs`, which opens the npm auth URL in the browser, waits for the passkey, reads the one-time token, and retries the same tarball with `--otp`. A challenge that expires starts a new one instead of failing the release.
+- The publish script published a version again while the registry was still processing it. The registry accepts a publish with HTTP `202` and updates the package metadata minutes later, so the metadata check alone missed the version. The script now also checks the version tarball, and it skips a package that is already there.
+- `node scripts/bump-version.mjs` renamed the historical validation record `docs/validation/release-0.4.0-validation.md`. A validation record keeps the name of the release it validates, and the script now leaves that file name alone.
+
 ## 0.4.0 — 2026-12-03
 
 ### Added

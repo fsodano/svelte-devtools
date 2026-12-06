@@ -2,7 +2,7 @@
 
 **Inspect your running Svelte application in the Vite DevTools dock.**
 
-`@fsodano/svelte-devtools-client` (`0.4.0`) is the Svelte 5 runes UI panel in the Svelte DevTools pipeline (`.svelte file -> vite-plugin $inspect injection -> browser runtime -> postMessage -> client panel -> HTTP API`). It receives events from the browser runtime over `postMessage`, provides ten debugging tabs (Info, Components, Events, Time Travel, Graph, Network, Router, Assets, Migrate, and Settings), executes acknowledged state edits, and syncs cached runtime state every 2 seconds to the Vite plugin's authenticated HTTP API at `/__svelte-devtools/api/sync`.
+`@fsodano/svelte-devtools-client` (`0.4.1`) is the Svelte 5 runes UI panel in the Svelte DevTools pipeline (`.svelte file -> vite-plugin $inspect injection -> browser runtime -> postMessage -> client panel -> HTTP API`). It receives events from the browser runtime over `postMessage`, provides ten debugging tabs (Info, Components, Events, Time Travel, Graph, Network, Router, Assets, Migrate, and Settings), executes acknowledged state edits, and syncs cached runtime state every 2 seconds to the Vite plugin's authenticated HTTP API at `/__svelte-devtools/api/sync`.
 
 ## Serving and entry points
 
@@ -26,7 +26,7 @@ See [client UI architecture](https://github.com/fsodano/svelte-devtools/blob/mai
 Applications do not install `@fsodano/svelte-devtools-client` directly; it is bundled as a dependency of the [Vite plugin](https://www.npmjs.com/package/@fsodano/vite-plugin-svelte-devtools):
 
 ```bash
-npm install -D @fsodano/vite-plugin-svelte-devtools@0.4.0 @vitejs/devtools@0.4.8
+npm install -D @fsodano/vite-plugin-svelte-devtools@0.4.1 @vitejs/devtools@0.4.8
 npx svelte-devtools init
 ```
 
